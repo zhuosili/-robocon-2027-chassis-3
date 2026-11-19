@@ -49,14 +49,27 @@ extern "C" {
 
 /* USER CODE END EM */
 
+void HAL_TIM_MspPostInit(TIM_HandleTypeDef *htim);
+
 /* Exported functions prototypes ---------------------------------------------*/
 void Error_Handler(void);
 
 /* USER CODE BEGIN EFP */
 
+/* Call from the main context after initialization. Magnitude is duty in
+ * percent (0 to 100) and the sign selects direction. Zero and values outside
+ * [-100, 100] stop the output. Positive drives AIN1 high and AIN2 low. */
+void Motor_SetOutput(int32_t duty_percent);
+/* Sets PWMA to 0% and both direction outputs low. */
+void Motor_Stop(void);
+
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define MOTOR_AIN1_Pin GPIO_PIN_7
+#define MOTOR_AIN1_GPIO_Port GPIOB
+#define MOTOR_AIN2_Pin GPIO_PIN_8
+#define MOTOR_AIN2_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 
