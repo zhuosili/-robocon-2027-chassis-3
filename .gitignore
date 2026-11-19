@@ -1,0 +1,10 @@
+# Keil build output and local workspace settings
+/firmware/MDK-ARM/firmware/
+/firmware/MDK-ARM/*.uvguix.*
+/firmware/MDK-ARM/*.uvoptx
+/firmware/MDK-ARM/RTE/**/*.base@*
+
+# STM32CubeMX generation files
+/firmware/MXTmpFiles/
+/firmware/**/mx.scratch
+/firmware/**/*_save
