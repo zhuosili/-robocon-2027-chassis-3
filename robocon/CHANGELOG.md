@@ -1,0 +1,62 @@
+# ROBOCON 工程变更记录
+
+## V000 初始工程归档
+
+- 日期 2026-11-25。建立本地开发目录、历史备份和资料索引，为后续增量开发提供可恢复的起点。
+- 来源 `C:\Users\ABC20\Desktop\diandiandian\ps2c - select - 3`。源 Keil 工程为该目录下的 `MDK-ARM\diandiandian.uvprojx`。原工程保留。
+- 本次新增 `AGENTS.md`、`CHANGELOG.md`、`PROJECT_STATUS.md`、`Docs/README.md`，归档桌面接口说明，并把完整工程复制到 `Current/` 和 `Backup/V000_初始工程/`。改动文件为本次新增的管理文档。功能文件、函数、参数及 CubeMX、Keil 配置均原样复制。
+- 本次检查两份副本的 1,008 个工程文件、159 个工程子目录、SHA-256 和 Keil 源码、头文件、输出路径。均通过。
+- 历史日志 `MDK-ARM/diandiandian/diandiandian.build_log.htm` 记录原工程 0 错误、0 警告，历史 `diandiandian.map` 记录 ROM 13,140 B、RAM 2,176 B。本次未复编、未做软件或硬件测试、未烧录。迁移编译仍待验证。
+- 已知事项包括 Keil 界面记住旧工程路径、CMSIS 元数据与历史构建版本有差异、实物接线及接收机失联和重连记录待核对。详情见 `PROJECT_STATUS.md`。
+- 对应备份 `Backup/V000_初始工程/`。同目录 `PROJECT_STATUS.md` 为封存时的状态快照。
+
+## V001 修正电机 4 方向映射
+
+- 日期 2026-11-29。保留新版原理图的接线，修正 V000 将电机 4 两根方向输入调换的问题。
+- `Current/Core/Src/motor.c` 的第 4 路配置改为 BIN1 = PB5、BIN2 = PB4。PB0 / TIM3_CH3 继续输出 PWM，方向反转参数继续为 0。改动前已逐文件核对 V000 完整备份及状态快照。
+- 编译通过。使用 `Current` 的 Keil MDK 5.43、ArmClang 6.24、STM32F1xx_DFP 2.4.1、CMSIS 6.4.0 全量构建，0 错误、0 警告。Flash 13,140 B，RAM 2,176 B，日志为 `Current/MDK-ARM/diandiandian/build-V001.log`。
+- 软件测试通过。以模拟 HAL 验证启动零占空比、四轮方向及占空比、底盘前进与左移、电机 4 反向前等待 100 ms、停车和 TIM3 通道独立性。同一测试以新版图纸作为预期时，V000 复现电机 4 正向电平差异。
+- 硬件实测待确认。未上电或烧录，实物方向输入和电机出轴方向待核对。
+- 对应备份 `Backup/V001_电机4方向映射/`，包含完整工程及同目录的 `PROJECT_STATUS.md` 快照。
+
+## V002 修正 PS2 底盘混控轮位
+
+- 日期 2026-11-30。项目负责人确认外接线束的编号顺序为 1 左前、2 左后、3 右后、4 右前。V001 混控按旧轮位分发，左右横移与原地旋转的指令符号因此与这套线束相反。
+- `Current/Core/Src/chassis.c` 按实物轮位分发 `F−L+R`、`F+L+R`、`F−L−R`、`F+L−R`。`Current/Core/Src/motor.c` 和 `Current/Core/Inc/motor.h` 更新轮位注释。沿用 GPIO、PWM、独立反转参数 0、1、1、0 和 PS2 轴符号。逐轮极性、实际轴值和滚子布局待实测。
+- 改动前核对 V001 完整工程及状态快照。当前工程与 V001 的差异仅为 Keil 界面文件和生成的构建日志。
+- 编译通过。`Current` 的 Keil MDK 5.43.1、ArmClang 6.24、STM32F1xx_DFP 2.4.1、CMSIS 6.4.0 全量构建，0 错误、0 警告。Flash 13,140 B，RAM 2,176 B。见 `Current/MDK-ARM/diandiandian/build-V002.log` 和 `.map`。
+- 软件测试通过。Windows/TinyCC 0.9.27 用模拟 HAL 驱动实际控制、底盘、电机模块。六种纯方向、组合限幅、死区、独立 PWM、换向等待、回中解锁、SELECT、无效帧与超时等 25 项检查通过。V001 对照有 6 项与新轮位有关的断言差异。见 `Current/MDK-ARM/diandiandian/test-V002.log`。
+- V002 硬件实测待确认。本次交付编译产物，待按架空逐轮、四轮前后、左右平移、左右原地旋转、回中和 SELECT 停车的顺序复测，并补测无线失联和重连。
+- 对应备份 `Backup/V002_PS2底盘方向修正/`，包含完整工程和 `PROJECT_STATUS.md` 快照。
+
+## V003 重构 PS2 麦轮底盘
+
+- 日期 2026-12-01。按项目负责人确认的实物轮位图分发四轮指令。左前、左后、右前、右后分别使用驱动板 2 B、2 A、1 A、1 B，四路方向脚和 PWM 配置沿用现有工程。记录麦轮直径 8 cm。改动前核对 V002 完整工程和状态快照，差异仅为 Keil 界面和构建 HTML。
+- `Current/Core/Inc/motor.h`、`Current/Core/Src/motor.c` 和 `Current/Core/Src/chassis.c` 用轮位名称关联麦轮解算与电机通道，并将各轮反转参数集中到电机表。沿用四路独立 PWM 和 100 ms 换向等待。
+- `Current/Core/Src/control.c` 将 PS2 占空比设为最高 40%，右摇杆横轴单独计算转向，并让过期帧立即停车并解除驱动许可。沿用左摇杆径向死区、上电停止、连续三帧回中、SELECT 刹车和松键恢复、无效帧与 50 ms 超时停车。接收机待实测，默认锁定驱动。
+- 编译通过。使用 `Current` 的 µVision 5.43.1、ArmClang 6.24、STM32F1xx_DFP 2.4.1、CMSIS 6.4.0 全量构建，0 错误、0 警告。核验版 Flash 12,636 B，RAM 2,176 B。见 `MDK-ARM/diandiandian/build-V003.log`、`diandiandian.map` 和 `diandiandian-V003-receiver-check.hex`。
+- 软件测试通过。Windows/TinyCC 0.9.27 模拟 GPIO、CCR、帧事件和时钟，默认锁定配置 12 项、启用配置 41 项通过。六种纯方向、轻拨、限幅、独立 PWM、过期帧、重连回中和停车边界见 `MDK-ARM/diandiandian/test-V003.log`。
+- 硬件实测待确认。先在电机动力隔离时验证手柄轴、射频断联和重连，再按 `PROJECT_STATUS.md` 启用并架空测试轮向、横移、转向和停车。
+- 对应备份 `Backup/V003_PS2底盘重构/`，包含完整工程和 `PROJECT_STATUS.md` 快照。
+
+## V004 启用 PS2 正常遥控调试
+
+- 日期 2026-12-01。根据带教确认的现用接收机核验和供电验收结果，启用 PS2 手动底盘驱动。改动前核对 V003 完整工程及状态快照，差异为 Keil 界面文件和生成的构建日志。
+- `Current/Core/Src/control.c` 的 `CONTROL_RECEIVER_LINK_VERIFIED` 默认值从 0 改为 1。沿用双摇杆三帧回中、SELECT 刹车和松键恢复、失联停车、50 ms 超时、100 ms 换向等待和 40% PWM 上限。沿用 V003 的麦轮解算、轮位、方向参数和硬件配置。
+- 编译通过。使用 `Current` 的 µVision 5.43.1、ArmClang 6.24、STM32F1xx_DFP 2.4.1、CMSIS 6.4.0 全量构建，0 错误、0 警告。Flash 链接统计 13,148 B，含对齐填充的烧录区 13,152 B，RAM 2,176 B。见 `MDK-ARM/diandiandian/build-V004.log`、`diandiandian.map` 和 `diandiandian-V004-drive.hex`。
+- 软件测试通过。Windows/TinyCC 0.9.27 使用固件默认配置运行模拟回归，41 项全通过，包括六种方向、限幅、SELECT、断帧、重连回中、49/50 ms 超时和 99/100 ms 换向边界。见 `MDK-ARM/diandiandian/test-V004.log`。
+- 硬件方面，接收机核验与当前实车供电由现场带教确认通过。V004 烧录、架空轮向、失联停车和重连恢复待实测。
+- 对应备份 `Backup/V004_PS2驱动启用/`，包含完整工程和 `PROJECT_STATUS.md` 快照。
+
+## V005 封存注释改动前基线
+
+- 日期 2026-12-02。为保留注释改动前的实际工程，直接从 `Current` 封存。与 V004 比较，`motor.c` 首行有一个额外空格，`.uvprojx` 的 `Ir2Chk` 从 0 变为 1，`.uvoptx` 的 ST-LINK 参数和 `EnableFlashSeq` 有变化。其余差异来自 Keil 界面文件和构建产物。
+- 本次归档沿用 V004 的编译和软件测试记录。已核对当前 HEX 与 V004 驱动版哈希一致。V005 封存步骤未重新编译或进行软件、硬件测试。
+- 对应备份 `Backup/V005_注释改动前基线/`，包含完整工程和 `PROJECT_STATUS.md` 快照。
+
+## V006 添加底盘中文注释
+
+- 日期 2026-12-02。给 `Current/Core/Src/control.c`、`chassis.c` 和 `motor.c` 增加中文注释，解释摇杆死区、解锁与停车、四轮混控、轮位编号、方向反转和换向等待。代码差异仅为新增注释。
+- 编译通过。使用 `Current` 的 µVision 5.43.1、ArmClang 6.24 全量重建，0 错误、0 警告。Flash 链接统计 13,148 B，含对齐填充的烧录区 13,152 B，RAM 2,176 B。HEX、`.ioc`、`.uvprojx` 和 `.uvoptx` 与 V005 哈希一致。见 `MDK-ARM/diandiandian/build-V006.log`。
+- 软件测试通过。Windows/TinyCC 0.9.27 模拟 GPIO、PWM、帧事件和时钟，41 项全通过。见 `MDK-ARM/diandiandian/test-V006.log`。本次未烧录或进行硬件实测。
+- 对应备份 `Backup/V006_底盘中文注释/`，包含完整工程和 `PROJECT_STATUS.md` 快照。
