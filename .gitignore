@@ -8,3 +8,16 @@
 /firmware/MXTmpFiles/
 /firmware/**/mx.scratch
 /firmware/**/*_save
+
+# Keil build output and personal IDE layout for robocon/work
+/robocon/work/MDK-ARM/diandiandian/*.o
+/robocon/work/MDK-ARM/diandiandian/*.d
+/robocon/work/MDK-ARM/diandiandian/*.axf
+/robocon/work/MDK-ARM/diandiandian/*.map
+/robocon/work/MDK-ARM/diandiandian/*.lnp
+/robocon/work/MDK-ARM/diandiandian/*.dep
+/robocon/work/MDK-ARM/diandiandian/diandiandian.sct
+/robocon/work/MDK-ARM/diandiandian/diandiandian.hex
+/robocon/work/MDK-ARM/diandiandian/diandiandian.htm
+/robocon/work/MDK-ARM/diandiandian/diandiandian.build_log.htm
+/robocon/work/MDK-ARM/*.uvguix.*
