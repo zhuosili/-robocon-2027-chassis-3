@@ -2806,30 +2806,30 @@ Image component sizes
 
       Code (inc. data)   RO Data    RW Data    ZI Data      Debug   Object Name
 
-       176          0          0          0          0       1984   chassis.o
-       562          0          0          0          8       3341   control.o
-       230          0          0          0          0       1612   gpio.o
-       174          0          0          0         84       4473   i2c.o
-       248          0          0          0          0       2924   main.o
-       950          0        112          0         36       7818   motor.o
-      1016          0         32          0         32       5416   ps2.o
+       176          0          0          0          0       1999   chassis.o
+       562          0          0          0          8       3356   control.o
+       230          0          0          0          0       1627   gpio.o
+       174          0          0          0         84       4488   i2c.o
+       248          0          0          0          0       2939   main.o
+       950          0        112          0         36       7833   motor.o
+      1016          0         32          0         32       5431   ps2.o
         64         26        236          0       1536        792   startup_stm32f103xb.o
-       148          0          0          8          4       5759   stm32f1xx_hal.o
-       162          0          0          0          0       8414   stm32f1xx_hal_cortex.o
-       546         22          0          0          0       4756   stm32f1xx_hal_gpio.o
-       356          0          0          0          0      45108   stm32f1xx_hal_i2c.o
-        66          0          0          0          0       1200   stm32f1xx_hal_msp.o
-      1554          0         18          0          0       8067   stm32f1xx_hal_rcc.o
-      1652          6          0          0          0      58571   stm32f1xx_hal_tim.o
-       202          0          0          0          0      21212   stm32f1xx_hal_tim_ex.o
-       226          0          0          0          0      33152   stm32f1xx_hal_uart.o
-        20          0          0          0          0       1151   stm32f1xx_it.o
-         2          0         24          4          0       1578   system_stm32f1xx.o
-      1378          0          0          0        288       7921   tim.o
-       182          0          0          0         72       4317   usart.o
+       148          0          0          8          4       5774   stm32f1xx_hal.o
+       162          0          0          0          0       8429   stm32f1xx_hal_cortex.o
+       546         22          0          0          0       4771   stm32f1xx_hal_gpio.o
+       356          0          0          0          0      45123   stm32f1xx_hal_i2c.o
+        66          0          0          0          0       1215   stm32f1xx_hal_msp.o
+      1554          0         18          0          0       8082   stm32f1xx_hal_rcc.o
+      1652          6          0          0          0      58586   stm32f1xx_hal_tim.o
+       202          0          0          0          0      21227   stm32f1xx_hal_tim_ex.o
+       226          0          0          0          0      33167   stm32f1xx_hal_uart.o
+        20          0          0          0          0       1166   stm32f1xx_it.o
+         2          0         24          4          0       1593   system_stm32f1xx.o
+      1378          0          0          0        288       7936   tim.o
+       182          0          0          0         72       4332   usart.o
 
     ----------------------------------------------------------------------
-      9990         54        458         12       2068     229566   Object Totals
+      9990         54        458         12       2068     229866   Object Totals
          0          0         32          0          0          0   (incl. Generated)
         76          0          4          0          8          0   (incl. Padding)
 
@@ -2899,8 +2899,8 @@ Image component sizes
 
       Code (inc. data)   RO Data    RW Data    ZI Data      Debug   
 
-     12678        286        458         12       2164     230410   Grand Totals
-     12678        286        458         12       2164     230410   ELF Image Totals
+     12678        286        458         12       2164     230710   Grand Totals
+     12678        286        458         12       2164     230710   ELF Image Totals
      12678        286        458         12          0          0   ROM Totals
 
 ==============================================================================
