@@ -33,6 +33,7 @@ typedef struct
 /* Keil Watch snapshot. The centered count is visible during receiver qualification. */
 static volatile Control_State control_watch;
 static uint32_t last_valid_ms;
+static bool received_valid_frame;
 
 static float Control_NormalizeAxis(uint8_t axis)
 {
@@ -67,6 +68,7 @@ void Control_Init(void)
 {
   control_watch = (Control_State){.receiver_verified = CONTROL_RECEIVER_LINK_VERIFIED == 1};
   last_valid_ms = 0U;
+  received_valid_frame = false;
 }
 
 void Control_Update(uint32_t now, PS2_Event event, const PS2_State *pad)
@@ -76,7 +78,7 @@ void Control_Update(uint32_t now, PS2_Event event, const PS2_State *pad)
                            ((uint32_t)(now - pad->last_valid_ms) < CONTROL_TIMEOUT_MS);
   if ((event == PS2_INVALID_FRAME) ||
       ((event == PS2_VALID_FRAME) && !fresh_frame) ||
-      ((control_watch.centered_frames != 0U) &&
+      ((control_watch.armed || (control_watch.centered_frames != 0U)) &&
        ((uint32_t)(now - last_valid_ms) >= CONTROL_TIMEOUT_MS)))
   {
     control_watch.armed = false;
@@ -90,6 +92,13 @@ void Control_Update(uint32_t now, PS2_Event event, const PS2_State *pad)
   }
   last_valid_ms = pad->last_valid_ms;
 
+  /* 开机后的第一帧有效数据可直接解锁，失联重连仍需回中。 */
+  if (!received_valid_frame)
+  {
+    received_valid_frame = true;
+    control_watch.armed = CONTROL_RECEIVER_LINK_VERIFIED == 1;
+  }
+
   /* 按住 SELECT 时停车。已解锁时，松键后的有效帧可以重新控制底盘。 */
   const bool select_pressed = (pad->buttons & CONTROL_SELECT_MASK) != 0U;
   if (select_pressed)
@@ -102,7 +111,7 @@ void Control_Update(uint32_t now, PS2_Event event, const PS2_State *pad)
   }
 
   const Control_Stick left_stick = Control_ReadStick(pad->lx, pad->ly);
-  /* 开机或失联后，两个摇杆都要连续三帧回中。解锁这帧仍保持停车。 */
+  /* 失联后，两个摇杆都要连续三帧回中。解锁这帧仍保持停车。 */
   if (!control_watch.armed || (CONTROL_RECEIVER_LINK_VERIFIED != 1))
   {
     const Control_Stick right_stick = Control_ReadStick(pad->rx, pad->ry);
