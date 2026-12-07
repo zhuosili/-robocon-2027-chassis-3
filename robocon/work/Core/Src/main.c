@@ -28,6 +28,7 @@
 #include "control.h"
 #include "motor.h"
 #include "ps2.h"
+#include "e8_uart.h"
 
 /* USER CODE END Includes */
 
@@ -106,6 +107,7 @@ int main(void)
   Motor_Init();
   Control_Init();
   PS2_Init(HAL_GetTick());
+  E8Uart_Init(HAL_GetTick());
 /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -118,6 +120,7 @@ int main(void)
     const PS2_Event event = PS2_Poll(HAL_GetTick());
     const PS2_State pad = PS2_GetState();
     Control_Update(HAL_GetTick(), event, &pad);
+    E8Uart_Poll();
   }
   /* USER CODE END 3 */
 }

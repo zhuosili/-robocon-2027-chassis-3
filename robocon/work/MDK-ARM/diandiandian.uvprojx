@@ -450,6 +450,16 @@
               <FilePath>../Core/Src/chassis.c</FilePath>
             </File>
             <File>
+              <FileName>e8_log.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Core/Src/e8_log.c</FilePath>
+            </File>
+            <File>
+              <FileName>e8_uart.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Core/Src/e8_uart.c</FilePath>
+            </File>
+            <File>
               <FileName>motor.c</FileName>
               <FileType>1</FileType>
               <FilePath>../Core/Src/motor.c</FilePath>
