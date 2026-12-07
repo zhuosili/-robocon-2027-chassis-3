@@ -60,3 +60,12 @@
 - 编译通过。使用 `Current` 的 µVision 5.43.1、ArmClang 6.24 全量重建，0 错误、0 警告。Flash 链接统计 13,148 B，含对齐填充的烧录区 13,152 B，RAM 2,176 B。HEX、`.ioc`、`.uvprojx` 和 `.uvoptx` 与 V005 哈希一致。见 `MDK-ARM/diandiandian/build-V006.log`。
 - 软件测试通过。Windows/TinyCC 0.9.27 模拟 GPIO、PWM、帧事件和时钟，41 项全通过。见 `MDK-ARM/diandiandian/test-V006.log`。本次未烧录或进行硬件实测。
 - 对应备份 `Backup/V006_底盘中文注释/`，包含完整工程和 `PROJECT_STATUS.md` 快照。
+
+## V007 增加底盘舵机1控制
+
+- 日期 2026-12-07。项目负责人确认 360 度舵机通过 PWM 控制速度和方向：500 us 一侧最大、1500 us 偏停止、2500 us 另一侧最大。新增 PA8 / TIM1_CH1 独立舵机模块，提供停止、顺时针、逆时针和任意脉宽接口。
+- 涉及文件 `work/Core/Src/main.c`、`work/Core/Src/servo.c`、`work/Core/Inc/servo.h`、`work/MDK-ARM/diandiandian.uvprojx`。TIM1 沿用现有 72 MHz 计时、1/72 分频、Period 19999 配置，实际 PWM 周期 20 ms。上电默认顺时针约 33%，对应脉宽约 1833 us，作为 360 度/3 秒线性近似起点。
+- 改动前已在本地 `Backup/V007_底盘舵机1/` 创建 V007 前置工程快照；整合后的开发工程位于 `work/`。备份目录不纳入本次提交。
+- 编译通过。`work` 的 Keil µVision 全量构建出现 0 errors、83 warnings（主要来自既有 HAL 结构填充和 ArmClang 警告）。构建日志 `work/MDK-ARM/build-V007-servo.log`，链接大小 Code=13,334 B、RO-data=454 B、RW-data=16 B、ZI-data=2,160 B。
+- 软件测试：舵机脉宽逻辑已纳入编译，但未运行独立模拟回归；原有 V006 的 41 项底盘回归记录仍可作为基线，未重新执行其测试源。硬件实测待确认。需在舵机空载和 5V 供电共地时测量 PA8 PWM，并校准脉宽，使实际速度达到每 3 秒约 360 度。
+- 本地 V007 前置备份 `Backup/V007_底盘舵机1/` 保存了开发前完整工程和同目录 `PROJECT_STATUS.md` 快照，未纳入本次提交。
