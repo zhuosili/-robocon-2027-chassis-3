@@ -1,0 +1,9 @@
+/MDK-ARM/check-7b6d7c12a4de4644b8f8eef666b783ec/
+/MDK-ARM/xinban/*
+!/MDK-ARM/xinban/xinban.hex
+/MDK-ARM/*.lst
+/MDK-ARM/*.uvguix.*
+/MDK-ARM/keil-build.txt
+/MDK-ARM/keil-flash.txt
+/MDK-ARM/.vscode/*.log
+/MDK-ARM/.vscode/*.log.lock

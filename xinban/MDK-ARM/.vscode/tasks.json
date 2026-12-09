@@ -1,0 +1,39 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build xinban (Keil AC5)",
+            "type": "shell",
+            "command": "${workspaceFolder}/build-ac5-lite.cmd",
+            "args": [
+                "D:/software/keli/UV4/UV4.exe"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Flash xinban (ST-Link)",
+            "type": "shell",
+            "command": "${workspaceFolder}/build-ac5-lite.cmd",
+            "args": [
+                "D:/software/keli/UV4/UV4.exe",
+                "flash"
+            ],
+            "dependsOn": "Build xinban (Keil AC5)",
+            "problemMatcher": []
+        },
+        {
+            "label": "Open xinban in Keil (AC5)",
+            "type": "shell",
+            "command": "${workspaceFolder}/build-ac5-lite.cmd",
+            "args": [
+                "D:/software/keli/UV4/UV4.exe",
+                "open"
+            ],
+            "problemMatcher": []
+        }
+    ]
+}
