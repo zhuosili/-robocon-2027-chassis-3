@@ -62,6 +62,7 @@ PS2_Result PS2_Read(PS2_Axes *axes)
     /* 出错时清除旧轴值。协议没有校验和或无线序号，不能根据轴值
      * 长时间相同推断断连，否则持续直行也会被误判。 */
     axes->lx = axes->ly = axes->rx = 128;
+    axes->l1_pressed = axes->l2_pressed = 0;
     if ((frame[0] == 0xff && frame[1] == 0xff && frame[2] == 0xff) ||
         (frame[0] == 0 && frame[1] == 0 && frame[2] == 0)) return PS2_NO_REPLY;
     if (frame[0] != 0xff || frame[2] != 0x5a) return PS2_BAD_FRAME;
@@ -69,5 +70,8 @@ PS2_Result PS2_Read(PS2_Axes *axes)
     axes->rx = frame[5];
     axes->lx = frame[7];
     axes->ly = frame[8];
+    /* 第五字节（下标 4）的按键位低有效：0 表示按下。驱动对外统一用 1 表示按下。 */
+    axes->l1_pressed = (frame[4] & 0x04U) == 0;
+    axes->l2_pressed = (frame[4] & 0x01U) == 0;
     return PS2_ANALOG_OK;
 }

@@ -410,6 +410,11 @@
               <FilePath>../Core/Src/chassis_drive.c</FilePath>
             </File>
             <File>
+              <FileName>gripper_servo.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Core/Src/gripper_servo.c</FilePath>
+            </File>
+            <File>
               <FileName>ps2_pad.c</FileName>
               <FileType>1</FileType>
               <FilePath>../Core/Src/ps2_pad.c</FilePath>

@@ -1,5 +1,6 @@
 #include "chassis_drive.h"
 #include "chassis_config.h"
+#include "gripper_servo.h"
 #include "chassis_motion.h"
 #include "ps2_pad.h"
 #include "tim.h"
@@ -97,6 +98,7 @@ void Chassis_Init(void)
         }
     }
     PS2_Init();
+    Gripper_Init();
     last_poll = HAL_GetTick();
 }
 
@@ -112,14 +114,17 @@ void Chassis_Task(void)
     last_poll = now;
     if (elapsed >= CHASSIS_TIMEOUT_MS) {
         stop_all();
+        Gripper_Hold();
     } else {
         result = PS2_Read(&axes);
         if (result != PS2_ANALOG_OK || HAL_GetTick() - now >= CHASSIS_TIMEOUT_MS) {
             stop_all();
+            Gripper_Hold();
         } else {
             /* 每次只使用刚完成的轮询；失联后的第一帧从零缓升，
              * 既不复用故障前的指令，也无需额外按钮解锁。 */
             uint16_t step = (uint16_t)(CHASSIS_RAMP_PER_SEC * elapsed / 1000U);
+            Gripper_Update(axes.l1_pressed, axes.l2_pressed, elapsed);
             Chassis_Mix(axes.lx, axes.ly, axes.rx, target);
             if (wait_for_center && target[WHEEL_FR] == 0 && target[WHEEL_RR] == 0 &&
                 target[WHEEL_FL] == 0 && target[WHEEL_RL] == 0) {
