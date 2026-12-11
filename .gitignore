@@ -1,13 +1,13 @@
-# Keil build output and local workspace settings
-/firmware/MDK-ARM/firmware/
-/firmware/MDK-ARM/*.uvguix.*
-/firmware/MDK-ARM/*.uvoptx
-/firmware/MDK-ARM/RTE/**/*.base@*
+# Keil build output and local workspace settings for the stepper-board project
+/stepper-board/MDK-ARM/firmware/
+/stepper-board/MDK-ARM/*.uvguix.*
+/stepper-board/MDK-ARM/*.uvoptx
+/stepper-board/MDK-ARM/RTE/**/*.base@*
 
 # STM32CubeMX generation files
-/firmware/MXTmpFiles/
-/firmware/**/mx.scratch
-/firmware/**/*_save
+/stepper-board/MXTmpFiles/
+/stepper-board/**/mx.scratch
+/stepper-board/**/*_save
 
 # Keil build output and personal IDE layout for robocon/work
 /robocon/work/MDK-ARM/diandiandian/*.o
