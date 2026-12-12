@@ -1,5 +1,13 @@
 # 变更记录
 
+## 2026-12-12
+
+### 夹爪开合目标角速度调至 60°/s（`servo/jiazhua`）
+
+- 在 `xinban/Core/Inc/chassis_config.h` 中将 `GRIPPER_OPEN_DEG_PER_S` 和 `GRIPPER_CLOSE_DEG_PER_S` 从 45 调至 60。本次固件差异仅涉及这两个参数。
+- Keil AC5 全量编译通过，0 错误、0 警告，Flash 7,940 B，RAM 2,048 B。隔离构建生成的 HEX 为 `C:/Users/ABC20/AppData/Local/Temp/gripper-speed60-10cdca6adc684908b088723e97e6860d/xinban/MDK-ARM/xinban/xinban.hex`。
+- 本次验证止于编译。60°/s 版本尚未烧录，实际开合速度及长按时的流畅度待验证。
+
 ## 2026-12-11
 
 ### 夹爪上电转到 90° 并保持（`servo/jiazhua`）
