@@ -4,12 +4,12 @@
 void Servo_Init(void)
 {
   Servo_Stop();
-  HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
+  HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2);
 }
 
 void Servo_Stop(void)
 {
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, SERVO_STOP_PULSE_US);
+  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, SERVO_STOP_PULSE_US);
 }
 
 void Servo_SetPulseUs(uint16_t pulse_us)
@@ -23,7 +23,7 @@ void Servo_SetPulseUs(uint16_t pulse_us)
     pulse_us = SERVO_FULL_CW_PULSE_US;
   }
 
-  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, pulse_us);
+  __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_2, pulse_us);
 }
 
 void Servo_SetClockwisePercent(uint8_t percent)

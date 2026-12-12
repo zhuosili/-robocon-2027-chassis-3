@@ -16,8 +16,8 @@
 #define CONTROL_CENTER_FRAMES   3U
 #define CONTROL_TIMEOUT_MS      50U
 #define CONTROL_PS2_MAX_DUTY_PERCENT 40U
-#define CONTROL_DPAD_RIGHT_MASK 0x0020U
-#define CONTROL_DPAD_LEFT_MASK  0x0080U
+#define CONTROL_DPAD_UP_MASK    0x0010U
+#define CONTROL_DPAD_DOWN_MASK  0x0040U
 
 typedef struct
 {
@@ -81,16 +81,16 @@ void Control_Update(uint32_t now, PS2_Event event, const PS2_State *pad)
                            ((uint32_t)(now - pad->last_valid_ms) < CONTROL_TIMEOUT_MS);
   if (fresh_frame)
   {
-    const bool left_pressed = (pad->buttons & CONTROL_DPAD_LEFT_MASK) != 0U;
-    const bool right_pressed = (pad->buttons & CONTROL_DPAD_RIGHT_MASK) != 0U;
+    const bool up_pressed = (pad->buttons & CONTROL_DPAD_UP_MASK) != 0U;
+    const bool down_pressed = (pad->buttons & CONTROL_DPAD_DOWN_MASK) != 0U;
 
-    if (left_pressed && !right_pressed)
-    {
-      Servo_SetCounterClockwisePercent(SERVO_TARGET_SPEED_PERCENT);
-    }
-    else if (right_pressed && !left_pressed)
+    if (up_pressed && !down_pressed)
     {
       Servo_SetClockwisePercent(SERVO_TARGET_SPEED_PERCENT);
+    }
+    else if (down_pressed && !up_pressed)
+    {
+      Servo_SetCounterClockwisePercent(SERVO_TARGET_SPEED_PERCENT);
     }
     else
     {
