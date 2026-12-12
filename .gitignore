@@ -8,3 +8,7 @@
 /firmware/MXTmpFiles/
 /firmware/**/mx.scratch
 /firmware/**/*_save
+
+# STM32CubeIDE build output
+/stepmotor_test/Debug/
+/stepmotor_test/Release/
