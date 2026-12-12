@@ -106,7 +106,6 @@ int main(void)
   /* USER CODE BEGIN 2 */
   Motor_Init();
   Servo_Init();
-  Servo_SetClockwisePercent(SERVO_TARGET_CW_PERCENT);
   Control_Init();
   PS2_Init(HAL_GetTick());
 /* USER CODE END 2 */

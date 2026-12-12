@@ -3,7 +3,7 @@
 ## 当前版本与最近变更
 
 - 当前版本 `V007`，日期 2026-12-07。开发入口 `work/MDK-ARM/diandiandian.uvprojx`；开发前快照位于本地 `Backup/V007_底盘舵机1/`，未纳入本次提交。
-- V007 在 PA8 / TIM1_CH1 上增加 360 度舵机控制模块。上电采用顺时针约 33% 速度输出，初始脉宽约 1833 us；中位 1500 us 偏停止，2500 us 为顺时针满速，500 us 为逆时针满速。精确 360 度/3 秒的脉宽仍需实测校准。
+- V007 在 PA8 / TIM1_CH1 上增加 360 度舵机控制模块。工作区当前改为上电停止，由 PS2 十字键左键按住以约 50% 速度逆时针转、右键按住以约 50% 速度顺时针转；松键、双键同按、无效帧或 50 ms 无有效帧时停止。PWM 中位 1500 us 为停止，500 us / 2500 us 为两侧最大速度方向；实际方向和速度需实测校准。
 - V006 为 `control.c`、`chassis.c` 和 `motor.c` 添加中文注释，说明摇杆、混控、轮位、刹车和换向逻辑。沿用 V005 的控制逻辑、引脚与 Keil 配置。全量构建生成的 HEX 与 V005 基线哈希一致。
 - V006 为 `control.c`、`chassis.c` 和 `motor.c` 添加中文注释，说明摇杆、混控、轮位、刹车和换向逻辑。沿用 V005 的控制逻辑、引脚与 Keil 配置。全量构建生成的 HEX 与 V005 基线哈希一致。
 - V005 封存添加中文注释前的完整 `Current`。相对 V004，`motor.c` 首行多一个空格，Keil 项目 `Ir2Chk` 由 0 变为 1，ST-LINK 调试选项和 `EnableFlashSeq` 有变化，另有 Keil 界面文件和构建产物差异。V005 沿用 V004 的最近编译和软件测试证据，既有 HEX 与 V004 驱动版哈希一致。
@@ -27,7 +27,7 @@
 | 右后，电机通道 2 | 驱动板 1 B，BIN1/BIN2 为 PA6/PB3，PWM PB1 / TIM3_CH4，反转值 1 | 实物轮位图、接线图、`Core/Src/motor.c`、`Core/Inc/main.h` |
 | 底盘控制 | 按四个显式轮位分发 X 型麦轮混控。PWM 约 10 kHz，换向等待 100 ms。各通道反转值集中在 `motors` 表，待逐轮校准 | `Core/Src/chassis.c`、`Core/Src/motor.c`、`Core/Src/tim.c` |
 | PS2 手动模式 | 默认启用。中心值 128，10% 死区，连续 3 帧回中解锁，50 ms 有效帧超时，PWM 上限 40% | `Core/Src/control.c` |
-| 舵机接口 | PA8 / TIM1_CH1、PA11 / TIM1_CH4；50 Hz 周期 20 ms；500 us 最大逆时针、1500 us 偏停止、2500 us 最大顺时针；上电 CW约33%、脉宽1833 us | `diandiandian.ioc`、`Core/Src/tim.c`、`Core/Src/servo.c` |
+| 舵机接口 | PA8 / TIM1_CH1；50 Hz 周期 20 ms；1500 us 停止，左右方向键按住时以约 50% 速度逆/顺时针转动，松键或失联停止 | `diandiandian.ioc`、`Core/Src/tim.c`、`Core/Src/control.c`、`Core/Src/servo.c` |
 | 步进接口 | PA1 / TIM2_CH2 为 STEP，PA15 为 DIR | `diandiandian.ioc`、`Docs/README.md` |
 | ESP32 预留 | USART2，PA2 TX、PA3 RX，115200，8N1 | `Core/Src/usart.c`、`Docs/README.md` |
 | I2C2 | PB10 SCL、PB11 SDA，100 kHz | `diandiandian.ioc`、`Core/Src/i2c.c` |
@@ -43,7 +43,7 @@
 | PS2 轮询及控制层帧处理 | 复用现有 PS2 轮询和按键解析 | V006 | V006 向控制层注入帧事件和轴值 | 带教确认现用接收机通过连接与断联核验，型号、原始帧和轴读数待归档 |
 | 手动底盘混控、单轮驱动和换向等待 | 沿用 V003 轮位、混控和方向，PS2 上限 40% | V006 | V006 验证六种纯方向、混控限幅、四路独立 PWM 和 99/100 ms 换向边界 | 团队反馈 V001 四轮可转。现车架空轮向与车身动作待实测 |
 | 启动停止、SELECT、无效帧与超时停车 | 当前接收机默认启用，保留回中解锁和失联停车 | V006 | V006 验证三帧回中、SELECT 松键恢复、无效帧、过期帧、49/50 ms 超时和重连回中 | 现车上电锁、重连与停车待实测 |
-| 舵机、步进电机动作和 ESP32 通信协议 | V007 已加入 PA8 连续舵机控制模块；步进和 ESP32 逻辑待实现 | V007 通过编译 | 待独立脉宽回归 | 待实物校准 |
+| 手柄舵机控制、步进电机动作和 ESP32 通信协议 | 工作区已接入 PS2 十字键左右控制 MG996R 360 度舵机；松键/失联停止。步进和 ESP32 逻辑待实现 | 2026-12-12 Keil 构建通过 | 待手柄输入回归 | 待实物校准 |
 | 自动模式驱动与赛题流程 | 尚未开发 | 待实现 | 待实现 | 待实现 |
 
 - V001 在 `Current` 中通过 Keil MDK 5.43 全量构建，ArmClang 6.24，0 错误、0 警告。链接器统计 Flash 13,140 B / 64 KiB，RAM 2,176 B / 20 KiB。构建日志见 `MDK-ARM/diandiandian/build-V001.log`，详细包信息和内存见同目录 `diandiandian.build_log.htm` 和 `diandiandian.map`。
@@ -55,6 +55,9 @@
 - V004 在 `Current` 使用 µVision 5.43.1、ArmClang 6.24、STM32F1xx_DFP 2.4.1、CMSIS 6.4.0 全量构建，0 错误、0 警告。Flash 链接统计 13,148 B / 64 KiB，RAM 2,176 B / 20 KiB。HEX 校验和及地址通过核对，Flash 装载区含 4 B 对齐填充，共 13,152 B。见 `MDK-ARM/diandiandian/build-V004.log` 和 `diandiandian.map`。
 - V004 在 Windows 上用 TinyCC 0.9.27 按固件默认配置重跑模拟 HAL 回归，41 项全部通过。见 `MDK-ARM/diandiandian/test-V004.log`。
 - V006 使用 `Current` 的 µVision 5.43.1、ArmClang 6.24 全量重建，0 错误、0 警告。Flash 链接统计 13,148 B，含对齐填充的烧录区 13,152 B，RAM 2,176 B。TinyCC 0.9.27 模拟回归 41 项全部通过，本次未烧录或进行硬件实测。见 `MDK-ARM/diandiandian/build-V006.log`、`test-V006.log` 和 `diandiandian.map`。
+- 2026-12-12 工作区舵机手柄控制改动使用 Keil µVision / ArmClang 6.24 全量构建，0 错误、83 警告。Program Size：Code 13,490 B、RO-data 454 B、RW-data 16 B、ZI-data 2,160 B。构建日志见 `work/MDK-ARM/build-PS2-servo-control.log`。本次未运行独立软件回归、未烧录或进行硬件实测。
+- 随后将舵机速度改为 45% 并重新全量构建，0 错误、83 警告；Program Size 不变。日志见 `work/MDK-ARM/build-PS2-servo-control-45pct.log`，新 HEX 位于 `work/MDK-ARM/diandiandian/diandiandian.hex`。
+- 按用户确认将舵机速度由 45% 调为 50%；目标脉宽约为左转 1000 us、右转 2000 us。Keil 全量构建通过，0 错误、83 警告；Program Size：Code 13,490 B、RO-data 454 B、RW-data 16 B、ZI-data 2,160 B。日志见 `work/MDK-ARM/build-PS2-servo-control-50pct.log`，新 HEX 位于 `work/MDK-ARM/diandiandian/diandiandian.hex`。未进行实物负载测试。
 
 ## Keil 迁移检查
 
@@ -69,4 +72,4 @@
 2. 由带教架稳车辆并组织轻拨复测。按架空逐轮、前后、左右横移、左右原地旋转、回中、SELECT、失联与重连验收。记录单轮前进方向和 X 型滚子布局，首次落地轻拨摇杆。
 3. 补记已核验的接收机型号和现场观察结果。更换接收机后，在隔离电机动力时用 V003 核验版重新验证。关手柄与超距均须出现无效帧或有效帧中断，持续刷新的有效回中帧无法触发重连回中锁。
 4. 自制 PCB 上电验证前确认 C18 极性、TB6612 供电和实物轮位。ESP32 通信协议、舵机与步进需求和考核规则版本待确认。
-5. 在舵机空载并远离旋转区域时，用示波器确认 PA8 为 50 Hz、1833 us 高电平；测量现机型在 33% 脉冲下的实际转速，并校准 `SERVO_TARGET_CW_PERCENT` 至 360 度/3 秒。确认 5V 外部供电共地、电源线与信号线连接和旋转方向。
+5. 在舵机空载并远离旋转区域时，先确认 PA8 为 50 Hz；松开方向键时应为 1500 us，按左/右键时应约为 1000/2000 us。使用 5 V 外部供电并与单片机共地，核实实物旋转方向、停止点和 50% 指令下的实际转速，再校准 `SERVO_TARGET_SPEED_PERCENT`。

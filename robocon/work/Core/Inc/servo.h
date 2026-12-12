@@ -7,7 +7,7 @@
 #define SERVO_STOP_PULSE_US        1500U
 #define SERVO_FULL_CW_PULSE_US     2500U
 #define SERVO_FULL_CCW_PULSE_US     500U
-#define SERVO_TARGET_CW_PERCENT      33U
+#define SERVO_TARGET_SPEED_PERCENT   50U
 
 void Servo_Init(void);
 void Servo_Stop(void);

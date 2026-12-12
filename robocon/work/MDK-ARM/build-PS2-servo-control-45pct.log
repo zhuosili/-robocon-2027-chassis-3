@@ -1,0 +1,305 @@
+*** Using Compiler 'V6.7', folder: 'C:\Keil_v5\ARM\ARMCLANG\Bin'
+Build target 'diandiandian'
+assembling startup_stm32f103xb.s...
+../Core/Src/gpio.c(45): warning: missing field 'Mode' initializer [-Wmissing-field-initializers]
+  GPIO_InitTypeDef GPIO_InitStruct = {0};
+                                       ^
+1 warning generated.
+compiling gpio.c...
+../Core/Src/servo.c(1): warning: In file included from...../Core/Inc\servo.h(4): warning: In file included from...../Core/Inc/main.h(30): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal.h(29): warning: In file included from...../Core/Inc\stm32f1xx_hal_conf.h(334): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_tim.h(343): warning: padding struct 'TIM_HandleTypeDef' with 3 bytes to align 'hdma' [-Wpadded]
+  DMA_HandleTypeDef                  *hdma[7];          /*!< DMA Handlers array
+                                      ^
+../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_tim.h(337): warning: padding size of 'TIM_HandleTypeDef' with 1 byte to alignment boundary [-Wpadded]
+typedef struct
+        ^
+../Core/Src/servo.c(1): warning: In file included from...../Core/Inc\servo.h(4): warning: In file included from...../Core/Inc/main.h(30): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal.h(29): warning: In file included from...../Core/Inc\stm32f1xx_hal_conf.h(250): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_dma.h(120): warning: padding struct 'struct __DMA_HandleTypeDef' with 2 bytes to align 'Parent' [-Wpadded]
+  void                       *Parent;                                                      /*!< Parent object state                    */
+                              ^
+3 warnings generated.
+compiling servo.c...
+compiling stm32f1xx_hal_msp.c...
+compiling chassis.c...
+compiling stm32f1xx_hal_gpio_ex.c...
+../Core/Src/usart.c(21): warning: In file included from...../Core/Inc\usart.h(29): warning: In file included from...../Core/Inc/main.h(30): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal.h(29): warning: In file included from...../Core/Inc\stm32f1xx_hal_conf.h(338): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_uart.h(195): warning: padding struct 'struct __UART_HandleTypeDef' with 1 byte to align 'ErrorCode' [-Wpadded]
+  __IO uint32_t                 ErrorCode;        /*!< UART Error code                    */
+                                ^
+../Core/Src/usart.c(21): warning: In file included from...../Core/Inc\usart.h(29): warning: In file included from...../Core/Inc/main.h(30): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal.h(29): warning: In file included from...../Core/Inc\stm32f1xx_hal_conf.h(250): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_dma.h(120): warning: padding struct 'struct __DMA_HandleTypeDef' with 2 bytes to align 'Parent' [-Wpadded]
+  void                       *Parent;                                                      /*!< Parent object state                    */
+                              ^
+../Core/Src/usart.c(62): warning: missing field 'Mode' initializer [-Wmissing-field-initializers]
+  GPIO_InitTypeDef GPIO_InitStruct = {0};
+                                       ^
+3 warnings generated.
+compiling usart.c...
+../Core/Src/i2c.c(21): warning: In file included from...../Core/Inc\i2c.h(29): warning: In file included from...../Core/Inc/main.h(30): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal.h(29): warning: In file included from...../Core/Inc\stm32f1xx_hal_conf.h(298): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_i2c.h(215): warning: padding struct 'I2C_HandleTypeDef' with 1 byte to align 'ErrorCode' [-Wpadded]
+  __IO uint32_t              ErrorCode;      /*!< I2C Error code                           */
+                             ^
+../Core/Src/i2c.c(21): warning: In file included from...../Core/Inc\i2c.h(29): warning: In file included from...../Core/Inc/main.h(30): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal.h(29): warning: In file included from...../Core/Inc\stm32f1xx_hal_conf.h(250): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_dma.h(120): warning: padding struct 'struct __DMA_HandleTypeDef' with 2 bytes to align 'Parent' [-Wpadded]
+  void                       *Parent;                                                      /*!< Parent object state                    */
+                              ^
+../Core/Src/i2c.c(62): warning: missing field 'Mode' initializer [-Wmissing-field-initializers]
+  GPIO_InitTypeDef GPIO_InitStruct = {0};
+                                       ^
+3 warnings generated.
+compiling i2c.c...
+../Core/Src/control.c(29): warning: padding size of 'Control_Stick' with 1 byte to alignment boundary [-Wpadded]
+typedef struct
+        ^
+../Core/Src/control.c(1): warning: In file included from...../Core/Inc\control.h(4): warning: In file included from...../Core/Inc/ps2.h(28): warning: padding struct 'PS2_State' with 1 byte to align 'buttons' [-Wpadded]
+  uint16_t buttons;  /* A set bit means pressed. */
+           ^
+../Core/Inc/ps2.h(24): warning: padding size of 'PS2_State' with 2 bytes to alignment boundary [-Wpadded]
+typedef struct
+        ^
+3 warnings generated.
+compiling control.c...
+../Core/Src/tim.c(40): warning: missing field 'ClockPolarity' initializer [-Wmissing-field-initializers]
+  TIM_ClockConfigTypeDef sClockSourceConfig = {0};
+                                                ^
+../Core/Src/tim.c(41): warning: missing field 'MasterSlaveMode' initializer [-Wmissing-field-initializers]
+  TIM_MasterConfigTypeDef sMasterConfig = {0};
+                                            ^
+../Core/Src/tim.c(42): warning: missing field 'Pulse' initializer [-Wmissing-field-initializers]
+  TIM_OC_InitTypeDef sConfigOC = {0};
+                                   ^
+../Core/Src/tim.c(43): warning: missing field 'OffStateIDLEMode' initializer [-Wmissing-field-initializers]
+  TIM_BreakDeadTimeConfigTypeDef sBreakDeadTimeConfig = {0};
+                                                          ^
+../Core/Src/tim.c(21): warning: In file included from...../Core/Inc\tim.h(29): warning: In file included from...../Core/Inc/main.h(30): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal.h(29): warning: In file included from...../Core/Inc\stm32f1xx_hal_conf.h(334): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_tim.h(343): warning: padding struct 'TIM_HandleTypeDef' with 3 bytes to align 'hdma' [-Wpadded]
+  DMA_HandleTypeDef                  *hdma[7];          /*!< DMA Handlers array
+                                      ^
+../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_tim.h(337): warning: padding size of 'TIM_HandleTypeDef' with 1 byte to alignment boundary [-Wpadded]
+typedef struct
+        ^
+../Core/Src/tim.c(21): warning: In file included from...../Core/Inc\tim.h(29): warning: In file included from...../Core/Inc/main.h(30): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal.h(29): warning: In file included from...../Core/Inc\stm32f1xx_hal_conf.h(250): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_dma.h(120): warning: padding struct 'struct __DMA_HandleTypeDef' with 2 bytes to align 'Parent' [-Wpadded]
+  void                       *Parent;                                                      /*!< Parent object state                    */
+                              ^
+../Core/Src/tim.c(114): warning: missing field 'ClockPolarity' initializer [-Wmissing-field-initializers]
+  TIM_ClockConfigTypeDef sClockSourceConfig = {0};
+                                                ^
+../Core/Src/tim.c(115): warning: missing field 'MasterSlaveMode' initializer [-Wmissing-field-initializers]
+  TIM_MasterConfigTypeDef sMasterConfig = {0};
+                                            ^
+../Core/Src/tim.c(116): warning: missing field 'Pulse' initializer [-Wmissing-field-initializers]
+  TIM_OC_InitTypeDef sConfigOC = {0};
+                                   ^
+../Core/Src/tim.c(168): warning: missing field 'ClockPolarity' initializer [-Wmissing-field-initializers]
+  TIM_ClockConfigTypeDef sClockSourceConfig = {0};
+                                                ^
+../Core/Src/tim.c(169): warning: missing field 'MasterSlaveMode' initializer [-Wmissing-field-initializers]
+  TIM_MasterConfigTypeDef sMasterConfig = {0};
+                                            ^
+../Core/Src/tim.c(170): warning: missing field 'Pulse' initializer [-Wmissing-field-initializers]
+  TIM_OC_InitTypeDef sConfigOC = {0};
+                                   ^
+../Core/Src/tim.c(227): warning: missing field 'ClockPolarity' initializer [-Wmissing-field-initializers]
+  TIM_ClockConfigTypeDef sClockSourceConfig = {0};
+                                                ^
+../Core/Src/tim.c(228): warning: missing field 'MasterSlaveMode' initializer [-Wmissing-field-initializers]
+  TIM_MasterConfigTypeDef sMasterConfig = {0};
+                                            ^
+../Core/Src/tim.c(229): warning: missing field 'Pulse' initializer [-Wmissing-field-initializers]
+  TIM_OC_InitTypeDef sConfigOC = {0};
+                                   ^
+../Core/Src/tim.c(339): warning: missing field 'Mode' initializer [-Wmissing-field-initializers]
+  GPIO_InitTypeDef GPIO_InitStruct = {0};
+                                       ^
+17 warnings generated.
+compiling tim.c...
+../Core/Src/ps2.c(1): warning: In file included from...../Core/Inc\ps2.h(28): warning: padding struct 'PS2_State' with 1 byte to align 'buttons' [-Wpadded]
+  uint16_t buttons;  /* A set bit means pressed. */
+           ^
+../Core/Inc\ps2.h(24): warning: padding size of 'PS2_State' with 2 bytes to alignment boundary [-Wpadded]
+typedef struct
+        ^
+../Core/Src/ps2.c(103): warning: enumeration value 'POLL_PAD' not explicitly handled in switch [-Wswitch-enum]
+  switch (operation)
+          ^
+3 warnings generated.
+compiling ps2.c...
+../Core/Src/stm32f1xx_it.c(69): warning: function 'NMI_Handler' could be declared with attribute 'noreturn' [-Wmissing-noreturn]
+{
+^
+../Core/Src/stm32f1xx_it.c(84): warning: function 'HardFault_Handler' could be declared with attribute 'noreturn' [-Wmissing-noreturn]
+{
+^
+../Core/Src/stm32f1xx_it.c(99): warning: function 'MemManage_Handler' could be declared with attribute 'noreturn' [-Wmissing-noreturn]
+{
+^
+../Core/Src/stm32f1xx_it.c(114): warning: function 'BusFault_Handler' could be declared with attribute 'noreturn' [-Wmissing-noreturn]
+{
+^
+../Core/Src/stm32f1xx_it.c(129): warning: function 'UsageFault_Handler' could be declared with attribute 'noreturn' [-Wmissing-noreturn]
+{
+^
+5 warnings generated.
+compiling stm32f1xx_it.c...
+../Core/Src/main.c(28): warning: In file included from...../Core/Inc\control.h(4): warning: In file included from...../Core/Inc\ps2.h(28): warning: padding struct 'PS2_State' with 1 byte to align 'buttons' [-Wpadded]
+  uint16_t buttons;  /* A set bit means pressed. */
+           ^
+../Core/Inc\ps2.h(24): warning: padding size of 'PS2_State' with 2 bytes to alignment boundary [-Wpadded]
+typedef struct
+        ^
+../Core/Src/main.c(133): warning: missing field 'HSEState' initializer [-Wmissing-field-initializers]
+  RCC_OscInitTypeDef RCC_OscInitStruct = {0};
+                                           ^
+../Core/Src/main.c(134): warning: missing field 'SYSCLKSource' initializer [-Wmissing-field-initializers]
+  RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+                                           ^
+../Core/Src/main.c(175): warning: function 'Error_Handler' could be declared with attribute 'noreturn' [-Wmissing-noreturn]
+{
+^
+5 warnings generated.
+compiling main.c...
+compiling stm32f1xx_hal.c...
+../Core/Src/motor.c(12): warning: padding struct 'MotorConfig' with 2 bytes to align 'in2_port' [-Wpadded]
+  GPIO_TypeDef *in2_port;
+                ^
+../Core/Src/motor.c(14): warning: padding struct 'MotorConfig' with 2 bytes to align 'timer' [-Wpadded]
+  TIM_HandleTypeDef *timer;
+                     ^
+../Core/Src/motor.c(8): warning: padding size of 'MotorConfig' with 3 bytes to alignment boundary [-Wpadded]
+typedef struct
+        ^
+../Core/Src/motor.c(19): warning: padding size of 'MotorState' with 1 byte to alignment boundary [-Wpadded]
+typedef struct
+        ^
+../Core/Src/motor.c(48): warning: missing field 'Mode' initializer [-Wmissing-field-initializers]
+  GPIO_InitTypeDef gpio = {0};
+                            ^
+../Core/Src/motor.c(2): warning: In file included from...../Core/Inc\tim.h(29): warning: In file included from...../Core/Inc/main.h(30): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal.h(29): warning: In file included from...../Core/Inc\stm32f1xx_hal_conf.h(334): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_tim.h(343): warning: padding struct 'TIM_HandleTypeDef' with 3 bytes to align 'hdma' [-Wpadded]
+  DMA_HandleTypeDef                  *hdma[7];          /*!< DMA Handlers array
+                                      ^
+../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_tim.h(337): warning: padding size of 'TIM_HandleTypeDef' with 1 byte to alignment boundary [-Wpadded]
+typedef struct
+        ^
+../Core/Src/motor.c(2): warning: In file included from...../Core/Inc\tim.h(29): warning: In file included from...../Core/Inc/main.h(30): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal.h(29): warning: In file included from...../Core/Inc\stm32f1xx_hal_conf.h(250): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_dma.h(120): warning: padding struct 'struct __DMA_HandleTypeDef' with 2 bytes to align 'Parent' [-Wpadded]
+  void                       *Parent;                                                      /*!< Parent object state                    */
+                              ^
+8 warnings generated.
+compiling motor.c...
+compiling stm32f1xx_hal_rcc_ex.c...
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_rcc.c(1002): warning: missing field 'Mode' initializer [-Wmissing-field-initializers]
+  GPIO_InitTypeDef gpio = {0U};
+                             ^
+1 warning generated.
+compiling stm32f1xx_hal_rcc.c...
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_cortex.c(216): warning: function 'HAL_NVIC_SystemReset' could be declared with attribute 'noreturn' [-Wmissing-noreturn]
+{
+^
+1 warning generated.
+compiling stm32f1xx_hal_cortex.c...
+compiling stm32f1xx_hal_gpio.c...
+compiling stm32f1xx_hal_pwr.c...
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_flash.c(83): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal.h(29): warning: In file included from...../Core/Inc\stm32f1xx_hal_conf.h(286): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_flash.h(90): warning: padding struct 'FLASH_ProcessTypeDef' with 3 bytes to align 'DataRemaining' [-Wpadded]
+  __IO uint32_t               DataRemaining;    /*!< Internal variable to save the remaining pages to erase or half-word to program in IT context */
+                              ^
+../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_flash.h(94): warning: padding struct 'FLASH_ProcessTypeDef' with 4 bytes to align 'Data' [-Wpadded]
+  __IO uint64_t               Data;             /*!< Internal variable to save data to be programmed */
+                              ^
+../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_flash.h(98): warning: padding struct 'FLASH_ProcessTypeDef' with 3 bytes to align 'ErrorCode' [-Wpadded]
+  __IO uint32_t               ErrorCode;        /*!< FLASH error code
+                              ^
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_flash.c(119): warning: no previous extern declaration for non-static variable 'pFlash' [-Wmissing-variable-declarations]
+FLASH_ProcessTypeDef pFlash;
+                     ^
+4 warnings generated.
+compiling stm32f1xx_hal_flash.c...
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_dma.c(84): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal.h(29): warning: In file included from...../Core/Inc\stm32f1xx_hal_conf.h(250): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_dma.h(120): warning: padding struct 'struct __DMA_HandleTypeDef' with 2 bytes to align 'Parent' [-Wpadded]
+  void                       *Parent;                                                      /*!< Parent object state                    */
+                              ^
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_dma.c(701): warning: enumeration value 'HAL_DMA_XFER_ALL_CB_ID' not explicitly handled in switch [-Wswitch-enum]
+    switch (CallbackID)
+            ^
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_dma.c(777): warning: default label in switch which covers all enumeration values [-Wcovered-switch-default]
+    default:
+    ^
+3 warnings generated.
+compiling stm32f1xx_hal_dma.c...
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_flash_ex.c(41): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal.h(29): warning: In file included from...../Core/Inc\stm32f1xx_hal_conf.h(286): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_flash.h(90): warning: padding struct 'FLASH_ProcessTypeDef' with 3 bytes to align 'DataRemaining' [-Wpadded]
+  __IO uint32_t               DataRemaining;    /*!< Internal variable to save the remaining pages to erase or half-word to program in IT context */
+                              ^
+../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_flash.h(94): warning: padding struct 'FLASH_ProcessTypeDef' with 4 bytes to align 'Data' [-Wpadded]
+  __IO uint64_t               Data;             /*!< Internal variable to save data to be programmed */
+                              ^
+../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_flash.h(98): warning: padding struct 'FLASH_ProcessTypeDef' with 3 bytes to align 'ErrorCode' [-Wpadded]
+  __IO uint32_t               ErrorCode;        /*!< FLASH error code
+                              ^
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_flash_ex.c(398): warning: implicit conversion loses integer precision: 'uint32_t' (aka 'unsigned int') to 'uint8_t' (aka 'unsigned char') [-Wconversion]
+  rdptmp = FLASH_OB_GetRDP();
+         ~ ^~~~~~~~~~~~~~~~~
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_flash_ex.c(41): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal.h(29): warning: In file included from...../Core/Inc\stm32f1xx_hal_conf.h(286): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_flash.h(246): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_flash_ex.h(217): warning: padding struct 'FLASH_OBProgramInitTypeDef' with 2 bytes to align 'DATAAddress' [-Wpadded]
+  uint32_t DATAAddress; /*!< DATAAddress: Address of the option byte DATA to be programmed
+           ^
+../Drivers/STM32F1xx_HAL_Driver/Inc/stm32f1xx_hal_flash_ex.h(188): warning: padding size of 'FLASH_OBProgramInitTypeDef' with 3 bytes to alignment boundary [-Wpadded]
+typedef struct
+        ^
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_flash_ex.c(530): warning: implicit conversion loses integer precision: 'uint32_t' (aka 'unsigned int') to 'uint8_t' (aka 'unsigned char') [-Wconversion]
+  pOBInit->RDPLevel = FLASH_OB_GetRDP();
+                    ~ ^~~~~~~~~~~~~~~~~
+7 warnings generated.
+compiling stm32f1xx_hal_flash_ex.c...
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_i2c.c(319): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal.h(29): warning: In file included from...../Core/Inc\stm32f1xx_hal_conf.h(298): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_i2c.h(215): warning: padding struct 'I2C_HandleTypeDef' with 1 byte to align 'ErrorCode' [-Wpadded]
+  __IO uint32_t              ErrorCode;      /*!< I2C Error code                           */
+                             ^
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_i2c.c(319): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal.h(29): warning: In file included from...../Core/Inc\stm32f1xx_hal_conf.h(250): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_dma.h(120): warning: padding struct 'struct __DMA_HandleTypeDef' with 2 bytes to align 'Parent' [-Wpadded]
+  void                       *Parent;                                                      /*!< Parent object state                    */
+                              ^
+2 warnings generated.
+compiling stm32f1xx_hal_i2c.c...
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_exti.c(379): warning: default label in switch which covers all enumeration values [-Wcovered-switch-default]
+    default:
+    ^
+1 warning generated.
+compiling stm32f1xx_hal_exti.c...
+compiling system_stm32f1xx.c...
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_tim_ex.c(81): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal.h(29): warning: In file included from...../Core/Inc\stm32f1xx_hal_conf.h(334): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_tim.h(343): warning: padding struct 'TIM_HandleTypeDef' with 3 bytes to align 'hdma' [-Wpadded]
+  DMA_HandleTypeDef                  *hdma[7];          /*!< DMA Handlers array
+                                      ^
+../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_tim.h(337): warning: padding size of 'TIM_HandleTypeDef' with 1 byte to alignment boundary [-Wpadded]
+typedef struct
+        ^
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_tim_ex.c(81): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal.h(29): warning: In file included from...../Core/Inc\stm32f1xx_hal_conf.h(250): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_dma.h(120): warning: padding struct 'struct __DMA_HandleTypeDef' with 2 bytes to align 'Parent' [-Wpadded]
+  void                       *Parent;                                                      /*!< Parent object state                    */
+                              ^
+3 warnings generated.
+compiling stm32f1xx_hal_tim_ex.c...
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_uart.c(258): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal.h(29): warning: In file included from...../Core/Inc\stm32f1xx_hal_conf.h(338): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_uart.h(195): warning: padding struct 'struct __UART_HandleTypeDef' with 1 byte to align 'ErrorCode' [-Wpadded]
+  __IO uint32_t                 ErrorCode;        /*!< UART Error code                    */
+                                ^
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_uart.c(258): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal.h(29): warning: In file included from...../Core/Inc\stm32f1xx_hal_conf.h(250): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_dma.h(120): warning: padding struct 'struct __DMA_HandleTypeDef' with 2 bytes to align 'Parent' [-Wpadded]
+  void                       *Parent;                                                      /*!< Parent object state                    */
+                              ^
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_uart.c(1165): warning: cast from 'const uint8_t *' (aka 'const unsigned char *') to 'const uint16_t *' (aka 'const unsigned short *') increases required alignment from 1 to 2 [-Wcast-align]
+      pdata16bits = (const uint16_t *) pData;
+                    ^~~~~~~~~~~~~~~~~~~~~~~~
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_uart.c(1252): warning: cast from 'uint8_t *' (aka 'unsigned char *') to 'uint16_t *' (aka 'unsigned short *') increases required alignment from 1 to 2 [-Wcast-align]
+      pdata16bits = (uint16_t *) pData;
+                    ^~~~~~~~~~~~~~~~~~
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_uart.c(1621): warning: cast from 'uint8_t *' (aka 'unsigned char *') to 'uint16_t *' (aka 'unsigned short *') increases required alignment from 1 to 2 [-Wcast-align]
+      pdata16bits = (uint16_t *) pData;
+                    ^~~~~~~~~~~~~~~~~~
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_uart.c(3538): warning: cast from 'const uint8_t *' (aka 'const unsigned char *') to 'const uint16_t *' (aka 'const unsigned short *') increases required alignment from 1 to 2 [-Wcast-align]
+      tmp = (const uint16_t *) huart->pTxBuffPtr;
+            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_uart.c(3605): warning: cast from 'uint8_t *' (aka 'unsigned char *') to 'uint16_t *' (aka 'unsigned short *') increases required alignment from 1 to 2 [-Wcast-align]
+      pdata16bits = (uint16_t *) huart->pRxBuffPtr;
+                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+7 warnings generated.
+compiling stm32f1xx_hal_uart.c...
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_tim.c(186): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal.h(29): warning: In file included from...../Core/Inc\stm32f1xx_hal_conf.h(334): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_tim.h(343): warning: padding struct 'TIM_HandleTypeDef' with 3 bytes to align 'hdma' [-Wpadded]
+  DMA_HandleTypeDef                  *hdma[7];          /*!< DMA Handlers array
+                                      ^
+../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_tim.h(337): warning: padding size of 'TIM_HandleTypeDef' with 1 byte to alignment boundary [-Wpadded]
+typedef struct
+        ^
+../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_tim.c(186): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal.h(29): warning: In file included from...../Core/Inc\stm32f1xx_hal_conf.h(250): warning: In file included from...../Drivers/STM32F1xx_HAL_Driver/Inc\stm32f1xx_hal_dma.h(120): warning: padding struct 'struct __DMA_HandleTypeDef' with 2 bytes to align 'Parent' [-Wpadded]
+  void                       *Parent;                                                      /*!< Parent object state                    */
+                              ^
+3 warnings generated.
+compiling stm32f1xx_hal_tim.c...
+linking...
+Program Size: Code=13490 RO-data=454 RW-data=16 ZI-data=2160
+FromELF: creating hex file...
+"diandiandian\diandiandian.axf" - 0 Error(s), 83 Warning(s).
+Build Time Elapsed:  00:00:03

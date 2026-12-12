@@ -69,3 +69,11 @@
 - 编译通过。`work` 的 Keil µVision 全量构建出现 0 errors、83 warnings（主要来自既有 HAL 结构填充和 ArmClang 警告）。构建日志 `work/MDK-ARM/build-V007-servo.log`，链接大小 Code=13,334 B、RO-data=454 B、RW-data=16 B、ZI-data=2,160 B。
 - 软件测试：舵机脉宽逻辑已纳入编译，但未运行独立模拟回归；原有 V006 的 41 项底盘回归记录仍可作为基线，未重新执行其测试源。硬件实测待确认。需在舵机空载和 5V 供电共地时测量 PA8 PWM，并校准脉宽，使实际速度达到每 3 秒约 360 度。
 - 本地 V007 前置备份 `Backup/V007_底盘舵机1/` 保存了开发前完整工程和同目录 `PROJECT_STATUS.md` 快照，未纳入本次提交。
+
+## 未发布的工作区改动：PS2 十字键控制舵机
+
+- 日期 2026-12-12。取消上电后持续顺时针转动，改为 PS2 十字键左键按住时以约 33% 速度逆时针转、右键按住时以约 33% 速度顺时针转；松开、同时按下左右键、收到无效帧或 50 ms 没有有效帧时停止。沿用 PA8 / TIM1_CH1、50 Hz PWM 和现有舵机脉宽接口，不改变摇杆底盘控制。
+- Keil µVision / ArmClang 6.24 全量构建通过，0 错误、83 警告；Code=13,490 B、RO-data=454 B、RW-data=16 B、ZI-data=2,160 B。日志见 `work/MDK-ARM/build-PS2-servo-control.log`。
+- 本次未进行独立软件回归、烧录或硬件实测。按键映射、舵机实际方向、停止脉宽和速度需在安全架空、外部 5 V 供电并共地的条件下核验。
+- 按使用反馈将舵机目标速度从 33% 调整为 45%；对应目标脉宽为逆时针约 1050 us、顺时针约 1950 us。Keil µVision / ArmClang 6.24 重新全量构建通过，0 错误、83 警告；日志见 `work/MDK-ARM/build-PS2-servo-control-45pct.log`。硬件速度和电流仍需在负载下逐步核验。
+- 按用户确认将舵机目标速度进一步调整为 50%；对应目标脉宽为逆时针约 1000 us、顺时针约 2000 us。Keil µVision / ArmClang 6.24 全量构建通过，0 错误、83 警告；日志见 `work/MDK-ARM/build-PS2-servo-control-50pct.log`。实物负载测试待完成。
