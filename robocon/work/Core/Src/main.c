@@ -29,6 +29,7 @@
 #include "motor.h"
 #include "ps2.h"
 #include "servo.h"
+#include "stepper.h"
 
 /* USER CODE END Includes */
 
@@ -106,6 +107,7 @@ int main(void)
   /* USER CODE BEGIN 2 */
   Motor_Init();
   Servo_Init();
+  Stepper_Init(HAL_GetTick());
   Control_Init();
   PS2_Init(HAL_GetTick());
 /* USER CODE END 2 */
@@ -120,6 +122,7 @@ int main(void)
     const PS2_Event event = PS2_Poll(HAL_GetTick());
     const PS2_State pad = PS2_GetState();
     Control_Update(HAL_GetTick(), event, &pad);
+    Stepper_Update(HAL_GetTick());
   }
   /* USER CODE END 3 */
 }

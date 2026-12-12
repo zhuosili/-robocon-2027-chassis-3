@@ -1,6 +1,7 @@
 #include "control.h"
 #include "chassis.h"
 #include "servo.h"
+#include "stepper.h"
 
 #include <math.h>
 #include <stdbool.h>
@@ -111,6 +112,7 @@ void Control_Update(uint32_t now, PS2_Event event, const PS2_State *pad)
     control_watch.armed = false;
     control_watch.centered_frames = 0U;
     Chassis_Stop(now);
+    Stepper_Stop();
   }
 
   if (!fresh_frame)
@@ -131,6 +133,7 @@ void Control_Update(uint32_t now, PS2_Event event, const PS2_State *pad)
   if (select_pressed)
   {
     Chassis_Stop(now);
+    Stepper_Stop();
     if (control_watch.armed && (CONTROL_RECEIVER_LINK_VERIFIED == 1))
     {
       return;
@@ -141,6 +144,7 @@ void Control_Update(uint32_t now, PS2_Event event, const PS2_State *pad)
   /* 失联后，两个摇杆都要连续三帧回中。解锁这帧仍保持停车。 */
   if (!control_watch.armed || (CONTROL_RECEIVER_LINK_VERIFIED != 1))
   {
+    Stepper_Stop();
     const Control_Stick right_stick = Control_ReadStick(pad->rx, pad->ry);
     if (left_stick.centered && right_stick.centered)
     {
@@ -157,6 +161,8 @@ void Control_Update(uint32_t now, PS2_Event event, const PS2_State *pad)
     }
     return;
   }
+
+  Stepper_SetJoystick(pad->ry);
 
   /* 上推是前进，左拨左摇杆是左移，右拨右摇杆是车头顺时针转。 */
   const int16_t forward = -left_stick.y;

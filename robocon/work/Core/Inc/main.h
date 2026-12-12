@@ -69,6 +69,8 @@ void Error_Handler(void);
 #define PS2_CMD_GPIO_Port GPIOB
 #define PS2_DAT_Pin GPIO_PIN_15
 #define PS2_DAT_GPIO_Port GPIOB
+#define STEPPER_DIR_Pin GPIO_PIN_15
+#define STEPPER_DIR_GPIO_Port GPIOA
 
 /* USER CODE BEGIN Private defines */
 
