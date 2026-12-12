@@ -2,6 +2,18 @@
 
 ## 2026-12-11
 
+### 夹爪上电转到 90° 并保持（`servo/jiazhua`）
+
+- 在 `gripper_servo.c` 的初始化函数中先装入 1500 µs 脉宽再启动 CH4，同步更新 `gripper_servo.h` 和 `chassis_config.h` 的注释。手柄未连接时也会输出起始角。
+- 模拟测试通过，验证了初始化立即输出中位、L1/L2 开合、松键和双键保持、角度边界及超时恢复。实物动作待验证。
+- Keil AC5 全量编译 0 错误、0 警告，Flash 7,944 B，RAM 2,048 B。隔离构建 HEX 为 `C:/Users/ABC20/AppData/Local/Temp/gripper-poweron-1797001826130/xinban/MDK-ARM/xinban/xinban.hex`。
+
+### 夹爪首次按键启动（`servo/jiazhua`）
+
+- 修改 `chassis_config.h` 和 `gripper_servo.c`，移除标定开关和机械限位参数。上电无脉冲，首次单按从 90° 指令开始，长按 L1/L2 以 45°/s 增减目标角，仅限制在舵机标称 0～180° 内。
+- 模拟 PS2 帧验证通过，覆盖启动、双向行程、松键与双键保持、角度边界、通信异常及恢复。实物运行待验证。
+- Keil AC5 全量编译 0 错误、0 警告，Flash 7,924 B，RAM 2,048 B。隔离构建 HEX 为 `C:/Users/ABC20/AppData/Local/Temp/gripper-buttons-1797001308236/xinban/MDK-ARM/xinban/xinban.hex`。
+
 ### MG996R 夹爪控制（分支 `servo/jiazhua`，提交 `7763522`）
 
 - 在 `ps2_pad.h/.c` 中解码 L1、L2，在 `chassis_drive.c` 中复用现有轮询和超时判定。新增 `gripper_servo.h/.c` 实现非阻塞开合，`chassis_config.h` 集中管理标定开关、起始角、限位、速度和方向。

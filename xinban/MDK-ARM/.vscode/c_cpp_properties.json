@@ -3,15 +3,15 @@
         {
             "name": "xinban",
             "includePath": [
-                "c:\\Users\\ABC20\\Desktop\\xinban\\Core\\Inc",
-                "c:\\Users\\ABC20\\Desktop\\xinban\\Drivers\\STM32F1xx_HAL_Driver\\Inc",
-                "c:\\Users\\ABC20\\Desktop\\xinban\\Drivers\\STM32F1xx_HAL_Driver\\Inc\\Legacy",
-                "c:\\Users\\ABC20\\Desktop\\xinban\\Drivers\\CMSIS\\Device\\ST\\STM32F1xx\\Include",
-                "c:\\Users\\ABC20\\Desktop\\xinban\\Drivers\\CMSIS\\Include",
+                "c:\\Users\\ABC20\\Desktop\\robocon-2027-chassis-3-branch-1\\xinban\\Core\\Inc",
+                "c:\\Users\\ABC20\\Desktop\\robocon-2027-chassis-3-branch-1\\xinban\\Drivers\\STM32F1xx_HAL_Driver\\Inc",
+                "c:\\Users\\ABC20\\Desktop\\robocon-2027-chassis-3-branch-1\\xinban\\Drivers\\STM32F1xx_HAL_Driver\\Inc\\Legacy",
+                "c:\\Users\\ABC20\\Desktop\\robocon-2027-chassis-3-branch-1\\xinban\\Drivers\\CMSIS\\Device\\ST\\STM32F1xx\\Include",
+                "c:\\Users\\ABC20\\Desktop\\robocon-2027-chassis-3-branch-1\\xinban\\Drivers\\CMSIS\\Include",
                 "D:\\software\\keli\\ARM\\ARMCC\\include",
-                "c:\\Users\\ABC20\\Desktop\\xinban\\MDK-ARM",
-                "c:\\Users\\ABC20\\Desktop\\xinban\\Core\\Src",
-                "c:\\Users\\ABC20\\Desktop\\xinban\\Drivers\\STM32F1xx_HAL_Driver\\Src"
+                "c:\\Users\\ABC20\\Desktop\\robocon-2027-chassis-3-branch-1\\xinban\\MDK-ARM",
+                "c:\\Users\\ABC20\\Desktop\\robocon-2027-chassis-3-branch-1\\xinban\\Core\\Src",
+                "c:\\Users\\ABC20\\Desktop\\robocon-2027-chassis-3-branch-1\\xinban\\Drivers\\STM32F1xx_HAL_Driver\\Src"
             ],
             "defines": [
                 "USE_HAL_DRIVER",

@@ -26,25 +26,20 @@
 #define CHASSIS_TIMEOUT_MS     80U
 #define CHASSIS_IWDG_MS       200U
 
-/* 夹爪标定：0 时 PA11 始终不发舵机脉冲。带教确认供电、摆位和限位后，
- * 填好下面三个角度再改为 1。-1 表示待标定，不对应任何舵机位置。
- * 统一使用“越张开数值越大”的夹爪目标角（度），范围 0～180。
- * 闭合限位取正常夹持 50 mm 木块的位置；上电前人工摆到起始位置。 */
-#define GRIPPER_CALIBRATED       0
-#define GRIPPER_START_DEG       (-1)
-#define GRIPPER_OPEN_DEG        (-1)
-#define GRIPPER_CLOSED_DEG      (-1)
+/* 上电即输出并保持此目标角（度），直到有效按键开始改变目标。
+ * 两个速度的单位均为度/秒，分别对应长按 L1、L2。 */
+#define GRIPPER_START_DEG        90
 #define GRIPPER_OPEN_DEG_PER_S   45
 #define GRIPPER_CLOSE_DEG_PER_S  45
 /* 从正面观察，预计右侧主动齿轮逆时针为张开。+1 表示脉宽增加时
- * 张开，-1 表示脉宽减少时张开。先确认方向，再用此方向标定三个角度。 */
+ * 张开，-1 表示脉宽减少时张开。若两个按键的实际方向相反，可改此处。 */
 #define GRIPPER_OPEN_SIGN        (+1)
 
-#if (GRIPPER_CALIBRATED != 0 && GRIPPER_CALIBRATED != 1) || (GRIPPER_OPEN_SIGN != 1 && GRIPPER_OPEN_SIGN != -1)
-#error Invalid gripper enable or direction
+#if GRIPPER_OPEN_SIGN != 1 && GRIPPER_OPEN_SIGN != -1
+#error Invalid gripper direction
 #endif
-#if GRIPPER_CALIBRATED && (GRIPPER_CLOSED_DEG < 0 || GRIPPER_OPEN_DEG > 180 || GRIPPER_CLOSED_DEG >= GRIPPER_OPEN_DEG || GRIPPER_START_DEG < GRIPPER_CLOSED_DEG || GRIPPER_START_DEG > GRIPPER_OPEN_DEG)
-#error Calibrate the gripper limits and start angle before enabling output
+#if GRIPPER_START_DEG < 0 || GRIPPER_START_DEG > 180
+#error Gripper start angle must be within 0 to 180 degrees
 #endif
 #if GRIPPER_OPEN_DEG_PER_S <= 0 || GRIPPER_CLOSE_DEG_PER_S <= 0
 #error Gripper speeds must be positive
