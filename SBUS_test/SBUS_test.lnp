@@ -1,0 +1,24 @@
+--cpu Cortex-M3
+"sbus_test\startup_stm32f103xb.o"
+"sbus_test\main.o"
+"sbus_test\gpio.o"
+"sbus_test\usart.o"
+"sbus_test\stm32f1xx_it.o"
+"sbus_test\stm32f1xx_hal_msp.o"
+"sbus_test\stm32f1xx_hal_gpio_ex.o"
+"sbus_test\stm32f1xx_hal_uart.o"
+"sbus_test\stm32f1xx_hal.o"
+"sbus_test\stm32f1xx_hal_rcc.o"
+"sbus_test\stm32f1xx_hal_rcc_ex.o"
+"sbus_test\stm32f1xx_hal_gpio.o"
+"sbus_test\stm32f1xx_hal_dma.o"
+"sbus_test\stm32f1xx_hal_cortex.o"
+"sbus_test\stm32f1xx_hal_pwr.o"
+"sbus_test\stm32f1xx_hal_flash.o"
+"sbus_test\stm32f1xx_hal_flash_ex.o"
+"sbus_test\stm32f1xx_hal_exti.o"
+"sbus_test\system_stm32f1xx.o"
+--strict --scatter "SBUS_test\SBUS_test.sct"
+--summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
+--info sizes --info totals --info unused --info veneers
+--list "SBUS_test.map" -o SBUS_test\SBUS_test.axf
