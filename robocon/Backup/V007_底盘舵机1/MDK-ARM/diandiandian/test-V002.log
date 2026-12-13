@@ -1,0 +1,61 @@
+ROBOCON V002 control regression - 2026-11-30
+TinyCC 0.9.27 (x86_64 Windows), test harness outside the Keil project.
+Actual control.c, chassis.c and motor.c with simulated GPIO, timer CCRs and ticks.
+The harness supplies PS2 frame events and axis values. It does not test RF, PS2 wire protocol or motor hardware.
+The host uses a math shim for the finite joystick-domain values.
+
+V001 baseline - expected failures against the final field wheel order:
+PASS all four hardware channels start
+PASS startup brake and zero duty: [0 0 0 0], expected [0 0 0 0]
+PASS two centered frames do not arm: [0 0 0 0], expected [0 0 0 0]
+PASS forward: [50 50 50 50], expected [50 50 50 50]
+PASS backward: [-50 -50 -50 -50], expected [-50 -50 -50 -50]
+FAIL strafe left: [50 -50 50 -50], expected [-50 50 -50 50]
+FAIL strafe right: [-50 50 -50 50], expected [50 -50 50 -50]
+FAIL turn left: [50 50 -50 -50], expected [-50 -50 50 50]
+FAIL turn right: [-50 -50 50 50], expected [50 50 -50 -50]
+FAIL combined axes proportional saturation: [16 -16 50 16], expected [16 50 -16 16]
+PASS diagonal input inside radial dead zone: [0 0 0 0], expected [0 0 0 0]
+FAIL diagonal input outside radial dead zone
+PASS center stops: [0 0 0 0], expected [0 0 0 0]
+PASS SELECT while stick remains forward: [0 0 0 0], expected [0 0 0 0]
+PASS invalid frame stops: [0 0 0 0], expected [0 0 0 0]
+PASS invalid frame requires centering again: [0 0 0 0], expected [0 0 0 0]
+PASS valid frame age 49 ms: [50 50 50 50], expected [50 50 50 50]
+PASS valid frame age 50 ms stops: [0 0 0 0], expected [0 0 0 0]
+PASS timeout requires centering again: [0 0 0 0], expected [0 0 0 0]
+PASS four independent CCR writes: [11 22 33 44], expected [11 22 33 44]
+PASS TIM3 other channel survives wheel 2 stop: [11 0 33 44], expected [11 0 33 44]
+PASS TIM4 other channel survives wheel 1 stop: [0 0 33 44], expected [0 0 33 44]
+PASS wheel 4 first reverse command brakes: [0 0 33 0], expected [0 0 33 0]
+PASS wheel 4 reverse still blocked at 99 ms: [0 0 33 0], expected [0 0 33 0]
+PASS wheel 4 fresh command reverses at 100 ms: [0 0 33 -44], expected [0 0 33 -44]
+Total failures: 6
+
+V002 result:
+PASS all four hardware channels start
+PASS startup brake and zero duty: [0 0 0 0], expected [0 0 0 0]
+PASS two centered frames do not arm: [0 0 0 0], expected [0 0 0 0]
+PASS forward: [50 50 50 50], expected [50 50 50 50]
+PASS backward: [-50 -50 -50 -50], expected [-50 -50 -50 -50]
+PASS strafe left: [-50 50 -50 50], expected [-50 50 -50 50]
+PASS strafe right: [50 -50 50 -50], expected [50 -50 50 -50]
+PASS turn left: [-50 -50 50 50], expected [-50 -50 50 50]
+PASS turn right: [50 50 -50 -50], expected [50 50 -50 -50]
+PASS combined axes proportional saturation: [16 50 -16 16], expected [16 50 -16 16]
+PASS diagonal input inside radial dead zone: [0 0 0 0], expected [0 0 0 0]
+PASS diagonal input outside radial dead zone
+PASS center stops: [0 0 0 0], expected [0 0 0 0]
+PASS SELECT while stick remains forward: [0 0 0 0], expected [0 0 0 0]
+PASS invalid frame stops: [0 0 0 0], expected [0 0 0 0]
+PASS invalid frame requires centering again: [0 0 0 0], expected [0 0 0 0]
+PASS valid frame age 49 ms: [50 50 50 50], expected [50 50 50 50]
+PASS valid frame age 50 ms stops: [0 0 0 0], expected [0 0 0 0]
+PASS timeout requires centering again: [0 0 0 0], expected [0 0 0 0]
+PASS four independent CCR writes: [11 22 33 44], expected [11 22 33 44]
+PASS TIM3 other channel survives wheel 2 stop: [11 0 33 44], expected [11 0 33 44]
+PASS TIM4 other channel survives wheel 1 stop: [0 0 33 44], expected [0 0 33 44]
+PASS wheel 4 first reverse command brakes: [0 0 33 0], expected [0 0 33 0]
+PASS wheel 4 reverse still blocked at 99 ms: [0 0 33 0], expected [0 0 33 0]
+PASS wheel 4 fresh command reverses at 100 ms: [0 0 33 -44], expected [0 0 33 -44]
+Total failures: 0
