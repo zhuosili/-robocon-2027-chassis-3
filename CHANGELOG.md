@@ -2,6 +2,12 @@
 
 ## 2026-12-12
 
+### 夹爪直接调节 PWM 脉宽（`servo/jiazhua`）
+
+- 修改 `gripper_servo.c`、`gripper_servo.h` 及 `chassis_config.h` 的夹爪参数区。移除软件目标角和上一帧方向记录，直接在 500～2500 µs 范围内调节脉宽。上电输出 1500 µs，开、合速度均为每 30 ms 改变 20 µs，等效于原来的 60°/s。
+- 通信异常时保持最后脉宽，恢复首帧只走一个正常轮询步长。模拟测试通过，覆盖长按、松键与双键保持、换向、两端到限后反向、交替异常帧和持续失联 5 秒后的恢复。
+- Keil AC5 全量编译通过，0 错误、0 警告，Flash 7,888 B，RAM 2,048 B。隔离构建生成的 HEX 为 `C:/Users/ABC20/AppData/Local/Temp/gripper-pulse-1797067482359/xinban/MDK-ARM/xinban/xinban.hex`。
+
 ### 夹爪开合目标角速度调至 60°/s（`servo/jiazhua`）
 
 - 在 `xinban/Core/Inc/chassis_config.h` 中将 `GRIPPER_OPEN_DEG_PER_S` 和 `GRIPPER_CLOSE_DEG_PER_S` 从 45 调至 60。本次固件差异仅涉及这两个参数。

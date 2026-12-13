@@ -26,11 +26,14 @@
 #define CHASSIS_TIMEOUT_MS     80U
 #define CHASSIS_IWDG_MS       200U
 
-/* 上电即输出并保持此目标角（度），直到有效按键开始改变目标。
- * 两个速度的单位均为度/秒，分别对应长按 L1、L2。 */
-#define GRIPPER_START_DEG        90
-#define GRIPPER_OPEN_DEG_PER_S   60
-#define GRIPPER_CLOSE_DEG_PER_S  60
+/* PA11 高电平脉宽，单位 µs。沿用原来的输出范围，1500 µs 对应标称中位。 */
+#define GRIPPER_MIN_PULSE_US     500
+#define GRIPPER_MAX_PULSE_US     2500
+#define GRIPPER_START_PULSE_US   1500
+/* 速度按每 30 ms 改变的脉宽（µs）表示。20 µs / 30 ms 等效于原来的
+ * 60°/s；30 ms 只是速度的计量单位，实际更新仍由手柄轮询触发。 */
+#define GRIPPER_OPEN_US_PER_30MS   20
+#define GRIPPER_CLOSE_US_PER_30MS  20
 /* 从正面观察，预计右侧主动齿轮逆时针为张开。+1 表示脉宽增加时
  * 张开，-1 表示脉宽减少时张开。若两个按键的实际方向相反，可改此处。 */
 #define GRIPPER_OPEN_SIGN        (+1)
@@ -38,10 +41,10 @@
 #if GRIPPER_OPEN_SIGN != 1 && GRIPPER_OPEN_SIGN != -1
 #error Invalid gripper direction
 #endif
-#if GRIPPER_START_DEG < 0 || GRIPPER_START_DEG > 180
-#error Gripper start angle must be within 0 to 180 degrees
+#if GRIPPER_START_PULSE_US < GRIPPER_MIN_PULSE_US || GRIPPER_START_PULSE_US > GRIPPER_MAX_PULSE_US
+#error Gripper start pulse outside supported range
 #endif
-#if GRIPPER_OPEN_DEG_PER_S <= 0 || GRIPPER_CLOSE_DEG_PER_S <= 0
+#if GRIPPER_OPEN_US_PER_30MS <= 0 || GRIPPER_CLOSE_US_PER_30MS <= 0
 #error Gripper speeds must be positive
 #endif
 
