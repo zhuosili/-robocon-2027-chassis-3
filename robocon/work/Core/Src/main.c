@@ -27,7 +27,7 @@
 /* USER CODE BEGIN Includes */
 #include "control.h"
 #include "motor.h"
-#include "ps2.h"
+#include "sbus.h"
 #include "servo.h"
 
 /* USER CODE END Includes */
@@ -102,12 +102,13 @@ int main(void)
   MX_TIM2_Init();
   MX_TIM3_Init();
   MX_TIM4_Init();
+  MX_USART1_UART_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
   Motor_Init();
   Servo_Init();
   Control_Init();
-  PS2_Init(HAL_GetTick());
+  SBUS_Init();
 /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -117,9 +118,9 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    const PS2_Event event = PS2_Poll(HAL_GetTick());
-    const PS2_State pad = PS2_GetState();
-    Control_Update(HAL_GetTick(), event, &pad);
+    const uint32_t now = HAL_GetTick();
+    const SBUS_State receiver = SBUS_GetState();
+    Control_Update(now, &receiver);
   }
   /* USER CODE END 3 */
 }

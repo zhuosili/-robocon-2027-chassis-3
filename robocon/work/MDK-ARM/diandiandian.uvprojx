@@ -435,9 +435,9 @@
           <GroupName>Application/User/Modules</GroupName>
           <Files>
             <File>
-              <FileName>ps2.c</FileName>
+              <FileName>sbus.c</FileName>
               <FileType>1</FileType>
-              <FilePath>../Core/Src/ps2.c</FilePath>
+              <FilePath>../Core/Src/sbus.c</FilePath>
             </File>
             <File>
               <FileName>control.c</FileName>

@@ -61,14 +61,6 @@ void Error_Handler(void);
 #define MOTOR2_BIN1_GPIO_Port GPIOA
 #define MOTOR2_BIN2_Pin GPIO_PIN_3
 #define MOTOR2_BIN2_GPIO_Port GPIOB
-#define PS2_CLK_Pin GPIO_PIN_12
-#define PS2_CLK_GPIO_Port GPIOB
-#define PS2_ATT_Pin GPIO_PIN_13
-#define PS2_ATT_GPIO_Port GPIOB
-#define PS2_CMD_Pin GPIO_PIN_14
-#define PS2_CMD_GPIO_Port GPIOB
-#define PS2_DAT_Pin GPIO_PIN_15
-#define PS2_DAT_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

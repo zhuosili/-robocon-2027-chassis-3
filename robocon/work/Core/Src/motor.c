@@ -25,7 +25,7 @@ typedef struct
 } MotorState;
 
 /* Inversion settings inherit each driver channel's polarity until wheel calibration. */
-/* 编号 1、2、3、4 依次对应右前、右后、左后、左前。invert 用于补偿电气方向。 */
+/* 编号 1、2、3、4 依次对应右前、右后、左前、左后。invert 用于补偿电气方向。 */
 static const MotorConfig motors[MOTOR_COUNT] =
 {
   [MOTOR_WHEEL_RIGHT_FRONT - 1U] = /* Board 1 A, PWM PB6 */
@@ -33,9 +33,9 @@ static const MotorConfig motors[MOTOR_COUNT] =
   [MOTOR_WHEEL_RIGHT_REAR - 1U] = /* Board 1 B, PWM PB1 */
     {MOTOR2_BIN1_GPIO_Port, MOTOR2_BIN1_Pin, MOTOR2_BIN2_GPIO_Port, MOTOR2_BIN2_Pin,
      &htim3, TIM_CHANNEL_4, .invert = true},
-  [MOTOR_WHEEL_LEFT_REAR - 1U] = /* Board 2 A, PWM PB9 */
+  [MOTOR_WHEEL_LEFT_FRONT - 1U] = /* Board 2 A, PWM PB9 */
     {GPIOB, GPIO_PIN_7, GPIOB, GPIO_PIN_8, &htim4, TIM_CHANNEL_4, .invert = true},
-  [MOTOR_WHEEL_LEFT_FRONT - 1U] = /* Board 2 B, PWM PB0 */
+  [MOTOR_WHEEL_LEFT_REAR - 1U] = /* Board 2 B, PWM PB0 */
     {GPIOB, GPIO_PIN_5, GPIOB, GPIO_PIN_4, &htim3, TIM_CHANNEL_3, .invert = false}
 };
 static MotorState motor_state[MOTOR_COUNT];

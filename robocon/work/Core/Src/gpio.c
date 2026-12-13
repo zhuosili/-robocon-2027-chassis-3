@@ -57,9 +57,6 @@ void MX_GPIO_Init(void)
   HAL_GPIO_WritePin(GPIOA, GPIO_PIN_15, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOB, PS2_CLK_Pin|PS2_ATT_Pin|PS2_CMD_Pin, GPIO_PIN_SET);
-
-  /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOB, MOTOR2_BIN2_Pin|GPIO_PIN_4|GPIO_PIN_5|GPIO_PIN_7|GPIO_PIN_8, GPIO_PIN_SET);
 
   /*Configure GPIO pins : PA4 PA5 MOTOR2_BIN1_Pin PA15 */
@@ -69,20 +66,12 @@ void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : PS2_CLK_Pin PS2_ATT_Pin PS2_CMD_Pin MOTOR2_BIN2_Pin
-                           PB4 PB5 PB7 PB8 */
-  GPIO_InitStruct.Pin = PS2_CLK_Pin|PS2_ATT_Pin|PS2_CMD_Pin|MOTOR2_BIN2_Pin
-                          |GPIO_PIN_4|GPIO_PIN_5|GPIO_PIN_7|GPIO_PIN_8;
+  /*Configure GPIO pins : MOTOR2_BIN2_Pin PB4 PB5 PB7 PB8 */
+  GPIO_InitStruct.Pin = MOTOR2_BIN2_Pin|GPIO_PIN_4|GPIO_PIN_5|GPIO_PIN_7|GPIO_PIN_8;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-
-  /*Configure GPIO pin : PS2_DAT_Pin */
-  GPIO_InitStruct.Pin = PS2_DAT_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_PULLUP;
-  HAL_GPIO_Init(PS2_DAT_GPIO_Port, &GPIO_InitStruct);
 
 }
 

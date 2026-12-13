@@ -5,13 +5,13 @@
 
 #define MOTOR_COUNT 4U
 
-/* IDs follow the driver channels: board 1 A/B, then board 2 A/B. */
+/* IDs follow driver channels: right-front, right-rear, left-front, left-rear. */
 enum
 {
   MOTOR_WHEEL_RIGHT_FRONT = 1,
   MOTOR_WHEEL_RIGHT_REAR,
-  MOTOR_WHEEL_LEFT_REAR,
-  MOTOR_WHEEL_LEFT_FRONT
+  MOTOR_WHEEL_LEFT_FRONT,
+  MOTOR_WHEEL_LEFT_REAR
 };
 
 void Motor_EarlyStop(void);

@@ -5,47 +5,52 @@
 #include <math.h>
 #include <stdbool.h>
 
-/* Set to 1 only after the installed receiver passes the RF-loss and reconnect checks. */
-#ifndef CONTROL_RECEIVER_LINK_VERIFIED
-#define CONTROL_RECEIVER_LINK_VERIFIED 1
-#endif
-
-#define CONTROL_SELECT_MASK     0x0001U
-#define CONTROL_CENTER          128
+#define CONTROL_SBUS_MIN        172U
+#define CONTROL_SBUS_CENTER     992U
+#define CONTROL_SBUS_MAX        1811U
+#define CONTROL_SERVO_SBUS_CHANNEL       7U
+#define CONTROL_SERVO_SWC_FORWARD_MAX    ((CONTROL_SBUS_MIN + CONTROL_SBUS_CENTER) / 2U)
+#define CONTROL_SERVO_SWC_BACKWARD_MIN  ((CONTROL_SBUS_CENTER + CONTROL_SBUS_MAX) / 2U)
 #define CONTROL_DEADZONE_RADIUS 0.10f /* Fraction of one-sided stick travel. */
 #define CONTROL_CENTER_FRAMES   3U
 #define CONTROL_TIMEOUT_MS      50U
-#define CONTROL_PS2_MAX_DUTY_PERCENT 40U
-#define CONTROL_DPAD_RIGHT_MASK 0x0020U
-#define CONTROL_DPAD_LEFT_MASK  0x0080U
+#define CONTROL_SBUS_MAX_DUTY_PERCENT 40U
 
 typedef struct
 {
   uint8_t centered_frames;
   bool armed;
-  bool receiver_verified;
 } Control_State;
 
 typedef struct
 {
   int16_t x;
   int16_t y;
-  bool centered;
 } Control_Stick;
 
 /* Keil Watch snapshot. The centered count is visible during receiver qualification. */
 static volatile Control_State control_watch;
-static uint32_t last_valid_ms;
-static bool received_valid_frame;
+static uint32_t last_frame_sequence;
 
-static float Control_NormalizeAxis(uint8_t axis)
+static float Control_NormalizeAxis(uint16_t channel)
 {
-  const int32_t offset = (int32_t)axis - CONTROL_CENTER;
-  const int32_t travel = offset < 0 ? CONTROL_CENTER : UINT8_MAX - CONTROL_CENTER;
+  if (channel < CONTROL_SBUS_MIN)
+  {
+    channel = CONTROL_SBUS_MIN;
+  }
+  else if (channel > CONTROL_SBUS_MAX)
+  {
+    channel = CONTROL_SBUS_MAX;
+  }
+
+  const int32_t offset = (int32_t)channel - (int32_t)CONTROL_SBUS_CENTER;
+  const int32_t travel = offset < 0 ?
+                         (int32_t)CONTROL_SBUS_CENTER - (int32_t)CONTROL_SBUS_MIN :
+                         (int32_t)CONTROL_SBUS_MAX - (int32_t)CONTROL_SBUS_CENTER;
   return (float)offset / (float)travel;
 }
 
-static Control_Stick Control_ReadStick(uint8_t axis_x, uint8_t axis_y)
+static Control_Stick Control_ReadStick(uint16_t axis_x, uint16_t axis_y)
 {
   const float x = Control_NormalizeAxis(axis_x);
   const float y = Control_NormalizeAxis(axis_y);
@@ -53,7 +58,7 @@ static Control_Stick Control_ReadStick(uint8_t axis_x, uint8_t axis_y)
   const float distance_squared = x * x + y * y;
   if (distance_squared <= CONTROL_DEADZONE_RADIUS * CONTROL_DEADZONE_RADIUS)
   {
-    return (Control_Stick){.centered = true};
+    return (Control_Stick){.x = 0, .y = 0};
   }
 
   const float distance = sqrtf(distance_squared);
@@ -69,106 +74,87 @@ static Control_Stick Control_ReadStick(uint8_t axis_x, uint8_t axis_y)
 
 void Control_Init(void)
 {
-  control_watch = (Control_State){.receiver_verified = CONTROL_RECEIVER_LINK_VERIFIED == 1};
-  last_valid_ms = 0U;
-  received_valid_frame = false;
+  control_watch = (Control_State){.centered_frames = 0U, .armed = false};
+  last_frame_sequence = 0U;
 }
 
-void Control_Update(uint32_t now, PS2_Event event, const PS2_State *pad)
+void Control_Update(uint32_t now, const SBUS_State *receiver)
 {
-  /* 收到坏帧或超过有效帧时限时停车，清空回中计数，等手柄重新就绪。 */
-  const bool fresh_frame = (event == PS2_VALID_FRAME) &&
-                           ((uint32_t)(now - pad->last_valid_ms) < CONTROL_TIMEOUT_MS);
-  if (fresh_frame)
+  const bool has_frame = (receiver->flags & SBUS_FLAG_HAS_FRAME) != 0U;
+  const bool fresh_frame = has_frame &&
+                           ((uint32_t)(now - receiver->last_frame_ms) < CONTROL_TIMEOUT_MS);
+  const bool failsafe = (receiver->flags & (SBUS_FLAG_FRAME_LOST | SBUS_FLAG_FAILSAFE)) != 0U;
+  if (!fresh_frame || failsafe)
   {
-    const bool left_pressed = (pad->buttons & CONTROL_DPAD_LEFT_MASK) != 0U;
-    const bool right_pressed = (pad->buttons & CONTROL_DPAD_RIGHT_MASK) != 0U;
-
-    if (left_pressed && !right_pressed)
-    {
-      Servo_SetCounterClockwisePercent(SERVO_TARGET_SPEED_PERCENT);
-    }
-    else if (right_pressed && !left_pressed)
-    {
-      Servo_SetClockwisePercent(SERVO_TARGET_SPEED_PERCENT);
-    }
-    else
-    {
-      Servo_Stop();
-    }
+    control_watch.armed = false;
+    control_watch.centered_frames = 0U;
+    Servo_Stop();
+    Chassis_Stop(now);
+    return;
   }
-  else if ((event == PS2_INVALID_FRAME) ||
-           ((uint32_t)(now - pad->last_valid_ms) >= CONTROL_TIMEOUT_MS))
+
+  /* SWC前推时CH7低于中间区，后推时高于中间区。 */
+  const uint16_t swc_channel = receiver->channels[CONTROL_SERVO_SBUS_CHANNEL - 1U];
+  if (swc_channel < CONTROL_SERVO_SWC_FORWARD_MAX)
+  {
+    Servo_SetClockwisePercent(SERVO_TARGET_SPEED_PERCENT);
+  }
+  else if (swc_channel > CONTROL_SERVO_SWC_BACKWARD_MIN)
+  {
+    Servo_SetCounterClockwisePercent(SERVO_TARGET_SPEED_PERCENT);
+  }
+  else
   {
     Servo_Stop();
   }
 
-  if ((event == PS2_INVALID_FRAME) ||
-      ((event == PS2_VALID_FRAME) && !fresh_frame) ||
-      ((control_watch.armed || (control_watch.centered_frames != 0U)) &&
-       ((uint32_t)(now - last_valid_ms) >= CONTROL_TIMEOUT_MS)))
+  const bool new_frame = receiver->frame_sequence != last_frame_sequence;
+  if (new_frame)
   {
-    control_watch.armed = false;
-    control_watch.centered_frames = 0U;
-    Chassis_Stop(now);
+    last_frame_sequence = receiver->frame_sequence;
   }
 
-  if (!fresh_frame)
+  /* CH4/CH3 are the left stick; CH1 is the right stick's horizontal axis. */
+  const Control_Stick left_stick = Control_ReadStick(receiver->channels[3],
+                                                      receiver->channels[2]);
+  const Control_Stick right_turn_stick = Control_ReadStick(receiver->channels[0],
+                                                           CONTROL_SBUS_CENTER);
+  if (!control_watch.armed)
   {
-    return;
-  }
-  last_valid_ms = pad->last_valid_ms;
-
-  /* 开机后的第一帧有效数据可直接解锁，失联重连仍需回中。 */
-  if (!received_valid_frame)
-  {
-    received_valid_frame = true;
-    control_watch.armed = CONTROL_RECEIVER_LINK_VERIFIED == 1;
-  }
-
-  /* 按住 SELECT 时停车。已解锁时，松键后的有效帧可以重新控制底盘。 */
-  const bool select_pressed = (pad->buttons & CONTROL_SELECT_MASK) != 0U;
-  if (select_pressed)
-  {
-    Chassis_Stop(now);
-    if (control_watch.armed && (CONTROL_RECEIVER_LINK_VERIFIED == 1))
+    if (new_frame)
     {
-      return;
-    }
-  }
-
-  const Control_Stick left_stick = Control_ReadStick(pad->lx, pad->ly);
-  /* 失联后，两个摇杆都要连续三帧回中。解锁这帧仍保持停车。 */
-  if (!control_watch.armed || (CONTROL_RECEIVER_LINK_VERIFIED != 1))
-  {
-    const Control_Stick right_stick = Control_ReadStick(pad->rx, pad->ry);
-    if (left_stick.centered && right_stick.centered)
-    {
-      if (control_watch.centered_frames < CONTROL_CENTER_FRAMES)
+      if ((left_stick.x == 0) && (left_stick.y == 0) &&
+          (right_turn_stick.x == 0))
       {
-        ++control_watch.centered_frames;
+        if (control_watch.centered_frames < CONTROL_CENTER_FRAMES)
+        {
+          ++control_watch.centered_frames;
+        }
+        control_watch.armed = control_watch.centered_frames >= CONTROL_CENTER_FRAMES;
       }
-      control_watch.armed = (CONTROL_RECEIVER_LINK_VERIFIED == 1) &&
-                            (control_watch.centered_frames >= CONTROL_CENTER_FRAMES);
-    }
-    else
-    {
-      control_watch.centered_frames = 0U;
+      else
+      {
+        control_watch.centered_frames = 0U;
+      }
     }
     return;
   }
 
-  /* 上推是前进，左拨左摇杆是左移，右拨右摇杆是车头顺时针转。 */
-  const int16_t forward = -left_stick.y;
+  if (!new_frame)
+  {
+    return;
+  }
+
+  /* CH3 up is forward; CH4 left is strafe-left; CH1 right is clockwise. */
+  const int16_t forward = left_stick.y;
   const int16_t left = -left_stick.x;
-  /* The right vertical axis participates only in the arming check above. */
-  const int16_t right_turn = Control_ReadStick(pad->rx, CONTROL_CENTER).x;
+  const int16_t right_turn = right_turn_stick.x;
   if ((forward == 0) && (left == 0) && (right_turn == 0))
   {
     Chassis_Stop(now);
   }
   else
   {
-    Chassis_Drive(forward, left, right_turn, CONTROL_PS2_MAX_DUTY_PERCENT, now);
+    Chassis_Drive(forward, left, right_turn, CONTROL_SBUS_MAX_DUTY_PERCENT, now);
   }
 }
