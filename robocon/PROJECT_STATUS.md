@@ -3,8 +3,9 @@
 ## 当前版本与最近变更
 
 - 当前版本 `V007`，日期 2026-12-07。开发入口 `work/MDK-ARM/diandiandian.uvprojx`；开发前快照位于本地 `Backup/V007_底盘舵机1/`，未纳入本次提交。
+- 2026-12-14 按用户要求将舵机速度指令从 50% 调到 100%（最大脉宽指令）；用户报告 50% 时实测约 8°/s。100°/s 是否可达尚未确认，需在实际负载下复测；本次 Keil 编译和硬件验证待进行。
 - 当前未发布改动将底盘输入切换为 FS-ST16 接收机的 SBUS/USART1；PS2 驱动与 GPIO 已从正式工程移除。舵机改由 SBUS CH7（SWC）控制：前推顺时针、后推逆时针、中位停止；接收机失联或 failsafe 时也停止。
-- V007 在 PA8 / TIM1_CH1 上增加 360 度舵机控制模块。历史 PS2 十字键舵机控制已移除；当前通过 SBUS CH7 控制，目标速度 50%。500 us / 2500 us 为两侧最大速度方向，1500 us 为停止；实际方向和速度仍需实测校准。
+- V007 在 PA8 / TIM1_CH1 上增加 360 度舵机控制模块。历史 PS2 十字键舵机控制已移除；当前通过 SBUS CH7 控制，速度指令 100%。500 us / 2500 us 为两侧最大速度方向，1500 us 为停止；实际方向和速度仍需实测校准。
 - V006 为 `control.c`、`chassis.c` 和 `motor.c` 添加中文注释，说明摇杆、混控、轮位、刹车和换向逻辑。沿用 V005 的控制逻辑、引脚与 Keil 配置。全量构建生成的 HEX 与 V005 基线哈希一致。
 - V006 为 `control.c`、`chassis.c` 和 `motor.c` 添加中文注释，说明摇杆、混控、轮位、刹车和换向逻辑。沿用 V005 的控制逻辑、引脚与 Keil 配置。全量构建生成的 HEX 与 V005 基线哈希一致。
 - V005 封存添加中文注释前的完整 `Current`。相对 V004，`motor.c` 首行多一个空格，Keil 项目 `Ir2Chk` 由 0 变为 1，ST-LINK 调试选项和 `EnableFlashSeq` 有变化，另有 Keil 界面文件和构建产物差异。V005 沿用 V004 的最近编译和软件测试证据，既有 HEX 与 V004 驱动版哈希一致。
@@ -28,7 +29,7 @@
 | 右后，电机通道 2 | 驱动板 1 B，BIN1/BIN2 为 PA6/PB3，PWM PB1 / TIM3_CH4，反转值 1 | 实物轮位图、接线图、`Core/Src/motor.c`、`Core/Inc/main.h` |
 | 底盘控制 | 按四个显式轮位分发 X 型麦轮混控。PWM 约 10 kHz，换向等待 100 ms。各通道反转值集中在 `motors` 表，待逐轮校准 | `Core/Src/chassis.c`、`Core/Src/motor.c`、`Core/Src/tim.c` |
 | SBUS 底盘手动模式 | 上电/失联后停车；CH1/CH3/CH4连续3帧回中后解锁；失控标志或50 ms无有效帧时停车；PWM上限40% | `Core/Src/sbus.c`、`Core/Src/control.c` |
-| 舵机接口 | PA8 / TIM1_CH1；50 Hz 周期 20 ms；SWC/CH7 前推顺时针、后推逆时针、中位停止，速度 50%；SBUS 失联/failsafe 时回 1500 us 停止 | `Core/Src/control.c`、`Core/Src/servo.c`、`Core/Inc/servo.h` |
+| 舵机接口 | PA8 / TIM1_CH1；50 Hz 周期 20 ms；SWC/CH7 前推顺时针、后推逆时针、中位停止，速度指令 100%；SBUS 失联/failsafe 时回 1500 us 停止 | `Core/Src/control.c`、`Core/Src/servo.c`、`Core/Inc/servo.h` |
 | 步进接口 | PA1 / TIM2_CH2 为 STEP，PA15 为 DIR | `diandiandian.ioc`、`Docs/README.md` |
 | ESP32 预留 | USART2，PA2 TX、PA3 RX，115200，8N1 | `Core/Src/usart.c`、`Docs/README.md` |
 | I2C2 | PB10 SCL、PB11 SDA，100 kHz | `diandiandian.ioc`、`Core/Src/i2c.c` |
@@ -44,7 +45,7 @@
 | SBUS 接收与底盘控制输入 | USART1 中断接收、25字节帧校验、16通道解析 | Keil 全量构建通过（0 错误、79 警告） | 用户报告本轮测试通过；具体用例清单待补充 | 用户报告通过；失联专项是否覆盖待确认 |
 | 手动底盘混控、单轮驱动和换向等待 | 按实测轮位更新电机 3/4；保留 X 型混控、换向逻辑和 40% PWM 上限 | Keil 全量构建通过（0 错误、79 警告） | 用户报告本轮测试通过；具体用例清单待补充 | 用户报告底盘运动测试通过 |
 | 启动停止与失联恢复 | 上电锁定；CH1/CH3/CH4 连续三帧回中后解锁；SBUS 失控标志或 50 ms 超时停车 | Keil 全量构建通过（0 错误、79 警告） | 用户报告本轮测试通过；具体用例清单待补充 | 用户报告通过；失联专项是否覆盖待确认 |
-| 舵机、步进电机和 ESP32 | 舵机由 SWC/CH7 控制，速度 50%；SBUS 异常时停止。步进和 ESP32 逻辑待实现 | Keil 全量构建通过（0 错误、79 警告） | 用户报告 SWC 测试通过；具体用例清单待补充 | 用户报告舵机测试通过；失联专项是否覆盖待确认 |
+| 舵机、步进电机和 ESP32 | 舵机由 SWC/CH7 控制，速度指令 100%；SBUS 异常时停止。步进和 ESP32 逻辑待实现 | 上一版本 Keil 全量构建通过（0 错误、79 警告）；本次参数变更后待重编译 | 用户报告 50% 指令下约 8°/s；100% 指令的软件/实测结果待验证 | 100°/s 目标待确认 |
 | 自动模式驱动与赛题流程 | 尚未开发 | 待实现 | 待实现 | 待实现 |
 
 - V001 在 `Current` 中通过 Keil MDK 5.43 全量构建，ArmClang 6.24，0 错误、0 警告。链接器统计 Flash 13,140 B / 64 KiB，RAM 2,176 B / 20 KiB。构建日志见 `MDK-ARM/diandiandian/build-V001.log`，详细包信息和内存见同目录 `diandiandian.build_log.htm` 和 `diandiandian.map`。
