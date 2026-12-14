@@ -25,13 +25,18 @@
  * 实际时间随芯片内部低速振荡器的频率变化。 */
 #define CHASSIS_TIMEOUT_MS     80U
 #define CHASSIS_IWDG_MS       200U
+#define FSST16_TIMEOUT_MS      80U
+/* SBUS CH5 低于阈值为 SWA 上拨/张开，高于阈值为下拨/闭合。 */
+#define FSST16_CH5_SWITCH_THRESHOLD 1024U
+#define GRIPPER_UPDATE_MS      20U
 
-/* PA11 高电平脉宽，单位 µs。沿用原来的输出范围，1500 µs 对应标称中位。 */
-#define GRIPPER_MIN_PULSE_US     500
-#define GRIPPER_MAX_PULSE_US     2500
+/* PA11 高电平脉宽，单位 µs。按现有舵机标称线性关系限制在 30°～90°
+ * （约 833～1500 µs）。上电停在 90° 张开端，下拨减小脉宽到 30° 闭合。 */
+#define GRIPPER_MIN_PULSE_US     833
+#define GRIPPER_MAX_PULSE_US     1500
 #define GRIPPER_START_PULSE_US   1500
 /* 速度按每 30 ms 改变的脉宽（µs）表示。20 µs / 30 ms 等效于原来的
- * 60°/s；30 ms 只是速度的计量单位，实际更新仍由手柄轮询触发。 */
+ * 60°/s；30 ms 只是速度的计量单位，实际更新由主循环非阻塞调度。 */
 #define GRIPPER_OPEN_US_PER_30MS   20
 #define GRIPPER_CLOSE_US_PER_30MS  20
 /* 从正面观察，预计右侧主动齿轮逆时针为张开。+1 表示脉宽增加时
@@ -46,6 +51,12 @@
 #endif
 #if GRIPPER_OPEN_US_PER_30MS <= 0 || GRIPPER_CLOSE_US_PER_30MS <= 0
 #error Gripper speeds must be positive
+#endif
+#if FSST16_CH5_SWITCH_THRESHOLD > 2047U
+#error Invalid FS-ST16 SBUS channel threshold
+#endif
+#if GRIPPER_UPDATE_MS == 0U || FSST16_TIMEOUT_MS == 0U
+#error Invalid gripper or SBUS timing
 #endif
 
 #if CHASSIS_MAX_PWM < 0 || CHASSIS_MAX_PWM > 1000 || CHASSIS_DEADZONE_PCT < 0 || CHASSIS_DEADZONE_PCT >= 100

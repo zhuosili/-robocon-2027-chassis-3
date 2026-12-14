@@ -4,6 +4,7 @@
 #include "chassis_motion.h"
 #include "ps2_pad.h"
 #include "tim.h"
+#include "fsst16_sbus.h"
 
 /* 移植时集中核对本表。两根方向脚可以分属不同 GPIO 端口。 */
 typedef struct {
@@ -104,27 +105,29 @@ void Chassis_Init(void)
 
 void Chassis_Task(void)
 {
-    uint32_t now = HAL_GetTick();
-    uint32_t elapsed = now - last_poll;
+    uint32_t now;
+    uint32_t elapsed;
     PS2_Axes axes;
     PS2_Result result;
     int16_t target[WHEEL_COUNT];
     unsigned i;
+
+    FSST16_Task();
+    Gripper_Task();
+    now = HAL_GetTick();
+    elapsed = now - last_poll;
     if (elapsed < PS2_POLL_MS) return;
     last_poll = now;
     if (elapsed >= CHASSIS_TIMEOUT_MS) {
         stop_all();
-        Gripper_Hold();
     } else {
         result = PS2_Read(&axes);
         if (result != PS2_ANALOG_OK || HAL_GetTick() - now >= CHASSIS_TIMEOUT_MS) {
             stop_all();
-            Gripper_Hold();
         } else {
             /* 每次只使用刚完成的轮询；失联后的第一帧从零缓升，
              * 既不复用故障前的指令，也无需额外按钮解锁。 */
             uint16_t step = (uint16_t)(CHASSIS_RAMP_PER_SEC * elapsed / 1000U);
-            Gripper_Update(axes.l1_pressed, axes.l2_pressed, elapsed);
             Chassis_Mix(axes.lx, axes.ly, axes.rx, target);
             if (wait_for_center && target[WHEEL_FR] == 0 && target[WHEEL_RR] == 0 &&
                 target[WHEEL_FL] == 0 && target[WHEEL_RL] == 0) {

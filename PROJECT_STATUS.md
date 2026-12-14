@@ -6,7 +6,7 @@
 
 | 功能 | 现状及证据 |
 | --- | --- |
-| PS2 手柄控制 | 用户反馈已能用手柄控制底盘。源码读取模拟模式的左摇杆 X/Y 和右摇杆 X。见 [ps2_pad.c](xinban/Core/Src/ps2_pad.c)。 |
+| PS2 手柄控制 | 用户反馈已能用手柄控制底盘。源码读取模拟模式的左摇杆 X/Y 和右摇杆 X；本次仍保留 PS2 底盘输入。见 [ps2_pad.c](xinban/Core/Src/ps2_pad.c)。 |
 | X 型麦轮解算 | 左杆全向平移，右杆横轴自转，支持叠加。默认左杆圆形死区和右杆横轴死区均为 10%，四轮超限时等比例缩放。见 [chassis_motion.c](xinban/Core/Src/chassis_motion.c)。 |
 | 四路 PWM 开环驱动 | 最大驱动占空比默认 30%，带加减速斜坡和反转先归零。左右摇杆对应轴和四个轮位均有方向修正参数。见 [chassis_config.h](xinban/Core/Inc/chassis_config.h) 和 [chassis_drive.c](xinban/Core/Src/chassis_drive.c)。 |
 | 通信异常与复位处理 | 无响应、无效帧、非支持模式及轮询超时进入高阻滑行。异常后使用新的有效帧，独立看门狗复位后须先收到回中指令。实现见 [chassis_drive.c](xinban/Core/Src/chassis_drive.c)，实车验证见下表。 |
@@ -16,15 +16,15 @@
 
 ### MG996R 夹爪（任务分支 `servo/jiazhua`）
 
-- **代码已实现。** 长按 L1 增大脉宽以张开，长按 L2 减小脉宽以闭合。松键、双键同按或通信异常时保持最后脉宽；恢复后的第一个有效单键帧立即更新，失联时间不计入行程。见 [夹爪控制代码](xinban/Core/Src/gripper_servo.c)。
-- **当前配置。** PA11 的 PWM 周期为 20 ms，上电输出 1500 µs 的标称中位指令。输出范围为 500～2500 µs，开、合速度均为每 30 ms 改变 20 µs。见 [夹爪参数](xinban/Core/Inc/chassis_config.h)。
-- **验证进度。** 直接调脉宽版本已通过 Keil AC5 编译和模拟手柄测试。团队反馈实物能开合，但两侧开度不一致、大开度时颤动，偶尔上电需手捏夹爪两侧才回中。舵盘与主动齿轮是否松动、两侧装配是否对称、带载供电及故障时的实际脉宽均待核实。无线断连时接收器是否重发旧帧仍待验证。
+- **代码已实现。** 夹爪由 FS-ST16 的 SBUS CH5 控制：SWA 上拨/CH5- 张开，下拨/CH5+ 闭合。丢帧标记、失效保护或超过 80 ms 未收到有效帧时保持当前脉宽；该控制独立于 PS2 底盘帧。见 [SBUS接收代码](xinban/Core/Src/fsst16_sbus.c) 和 [夹爪控制代码](xinban/Core/Src/gripper_servo.c)。
+- **当前配置。** USART1 RX 使用 PA10，100000 baud、8E2，信号经外部反相器后接入。PA11/CH4 上电输出 1500 µs（90° 张开端），按当前舵机标称线性关系限制在 833～1500 µs（约 30°～90°），开合速度均为每 30 ms 改变 20 µs。见 [夹爪参数](xinban/Core/Inc/chassis_config.h)。
+- **验证进度。** 已完成 SBUS CH5/状态标志及脉宽端点的向量复核；本次 Keil 编译因缺少 UV4/MDK-Lite map 与 ARM 编译器许可环境未执行，未生成新 HEX。USART1 接线、实物角度换算、开合方向和带载运行仍待烧录验证。
 
 #### 与队友分支合并时的关注点
 
 - **共享定时器。** 夹爪 PA11/CH4 和另一舵机 PA8/CH1 共用 TIM1。核对 `tim.c` 与 `xinban.ioc` 的配置一致：当前 72 MHz 定时器时钟下，PSC=71、ARR=19999，两路均为 1 µs/计数、20 ms 周期。任一模块重新初始化 TIM1 都可能影响另一通道。
-- **手柄和调度。** 合并 `ps2_pad.h/.c` 时核对 L1/L2 字段和按键分配；合并 `chassis_drive.c` 时保留启动、有效帧更新及两条异常保持路径。步进控制若阻塞主循环达到 80 ms，可能触发底盘停车与夹爪保持。
-- **构建与参数。** 核对 `chassis_config.h` 中的 `GRIPPER_OPEN_US_PER_30MS` 和 `GRIPPER_CLOSE_US_PER_30MS` 均为 20，并确认 `xinban.uvprojx` 的 `xinban` 目标同时包含 `gripper_servo.c` 和队友的源文件。整车联动待验证。
+- **手柄和调度。** PS2 继续只负责底盘输入；SBUS 接收使用 USART1。保持 `fsst16_sbus.c` 在 Keil `xinban` 目标中，并保持夹爪任务非阻塞、与 PS2 有效帧解耦。
+- **构建与参数。** `chassis_config.h` 中夹爪脉宽限制为 833～1500 µs（30°～90°），开合速度均为每 30 ms 改变 20 µs。TIM1/PA11 与 PA8 舵机仍共用 20 ms 周期，整车联动待验证。
 
 
 ## 待开发

@@ -26,6 +26,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "chassis_drive.h"
+#include "fsst16_sbus.h"
 
 /* USER CODE END Includes */
 
@@ -95,7 +96,12 @@ int main(void)
   MX_TIM2_Init();
   MX_TIM3_Init();
   MX_TIM4_Init();
+  MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
+  if (FSST16_Init() != HAL_OK)
+  {
+    Error_Handler();
+  }
   Chassis_Init();
 
   /* USER CODE END 2 */

@@ -420,6 +420,11 @@
               <FilePath>../Core/Src/ps2_pad.c</FilePath>
             </File>
             <File>
+              <FileName>fsst16_sbus.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Core/Src/fsst16_sbus.c</FilePath>
+            </File>
+            <File>
               <FileName>gpio.c</FileName>
               <FileType>1</FileType>
               <FilePath>../Core/Src/gpio.c</FilePath>

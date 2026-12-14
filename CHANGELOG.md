@@ -1,5 +1,19 @@
 # 变更记录
 
+## 2026-12-14
+
+### 夹爪限幅调整为 30°～90°（`servo/jiazhua`）
+
+- 修改 `xinban/Core/Inc/chassis_config.h` 夹爪参数区：按现有舵机标称线性关系将脉宽限制从 1500～1889 µs（90°～125°）改为 833～1500 µs（30°～90°），上电起始保持 1500 µs（90° 张开端）。上拨仍增大脉宽至 90° 张开，下拨减小脉宽至 30° 闭合；开合速度不变。
+- 同步更新 `PROJECT_STATUS.md` 中的当前夹爪配置。改动仅涉及参数和文档，待编译与实物验证。
+
+### FS-ST16 SBUS 控制夹爪并限制舵机行程（`servo/jiazhua`）
+
+- 新增 USART1/PA10 的非阻塞 SBUS 接收和 CH5 解码；夹爪改由 SWA 上拨（CH5-）张开、下拨（CH5+）闭合。PS2 仍用于底盘，底盘混控与电机驱动逻辑未改。
+- 按现有标称脉宽映射，将夹爪限制在 1500～1889 µs（约 90°～125°），上电起始为 1500 µs；无效、丢帧、failsafe 或 80 ms 超时均保持最后脉宽。
+- 涉及 `fsst16_sbus.c/.h`、`gripper_servo.c/.h`、`chassis_config.h`、`chassis_drive.c`、`main.c`、`usart.c/.h`、`stm32f1xx_it.c/.h`、`xinban.ioc`、`xinban.uvprojx`。
+- PowerShell 向量复核通过，覆盖 CH5 位解码、丢帧/failsafe 标志、限幅和反向离开端点。Keil AC5 本次未编译：本机无可用 UV4/MDK-Lite map，直接调用编译器亦因许可环境缺失失败；未生成新 HEX，编译错误/警告数及 Flash/RAM 占用待确认。烧录与实物动作待验证。
+
 ## 2026-12-12
 
 ### 夹爪直接调节 PWM 脉宽（`servo/jiazhua`）
