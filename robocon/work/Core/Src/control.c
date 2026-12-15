@@ -20,6 +20,8 @@
 #define CONTROL_DPAD_RIGHT_MASK 0x0020U
 #define CONTROL_DPAD_LEFT_MASK  0x0080U
 
+#define CONTROL_STEPPER_CENTER_FRAMES 3U
+
 typedef struct
 {
   uint8_t centered_frames;
@@ -38,6 +40,57 @@ typedef struct
 static volatile Control_State control_watch;
 static uint32_t last_valid_ms;
 static bool received_valid_frame;
+static uint8_t stepper_centered_frames;
+static uint8_t stepper_armed;
+static uint8_t stepper_has_sbus_sequence;
+static uint32_t last_sbus_sequence;
+
+/* S.BUS 断联后先停车，收到三帧不同的回中帧才允许步进电机运行。 */
+static void Control_UpdateStepper(const SBUS_State *sbus)
+{
+  if (sbus->valid == 0U)
+  {
+    stepper_armed = 0U;
+    stepper_centered_frames = 0U;
+    stepper_has_sbus_sequence = 0U;
+    Stepper_Stop();
+    return;
+  }
+
+  if (stepper_armed == 0U)
+  {
+    if (sbus->sequence != last_sbus_sequence)
+    {
+      if ((stepper_has_sbus_sequence != 0U) &&
+          ((uint32_t)(sbus->sequence - last_sbus_sequence) != 1U))
+      {
+        stepper_centered_frames = 0U;
+      }
+      last_sbus_sequence = sbus->sequence;
+      stepper_has_sbus_sequence = 1U;
+      if ((sbus->channel2 >= STEPPER_SBUS_CENTER - STEPPER_SBUS_DEADBAND) &&
+          (sbus->channel2 <= STEPPER_SBUS_CENTER + STEPPER_SBUS_DEADBAND))
+      {
+        if (stepper_centered_frames < CONTROL_STEPPER_CENTER_FRAMES)
+        {
+          ++stepper_centered_frames;
+        }
+      }
+      else
+      {
+        stepper_centered_frames = 0U;
+      }
+
+      stepper_armed =
+          (stepper_centered_frames >= CONTROL_STEPPER_CENTER_FRAMES) ? 1U : 0U;
+    }
+
+    Stepper_Stop();
+    return;
+  }
+
+  Stepper_SetSbusChannel(sbus->channel2);
+}
 
 static float Control_NormalizeAxis(uint8_t axis)
 {
@@ -73,10 +126,17 @@ void Control_Init(void)
   control_watch = (Control_State){.receiver_verified = CONTROL_RECEIVER_LINK_VERIFIED == 1};
   last_valid_ms = 0U;
   received_valid_frame = false;
+  stepper_centered_frames = 0U;
+  stepper_armed = 0U;
+  stepper_has_sbus_sequence = 0U;
+  last_sbus_sequence = 0U;
 }
 
-void Control_Update(uint32_t now, PS2_Event event, const PS2_State *pad)
+void Control_Update(uint32_t now, PS2_Event event, const PS2_State *pad,
+                    const SBUS_State *sbus)
 {
+  Control_UpdateStepper(sbus);
+
   /* 收到坏帧或超过有效帧时限时停车，清空回中计数，等手柄重新就绪。 */
   const bool fresh_frame = (event == PS2_VALID_FRAME) &&
                            ((uint32_t)(now - pad->last_valid_ms) < CONTROL_TIMEOUT_MS);
@@ -112,7 +172,6 @@ void Control_Update(uint32_t now, PS2_Event event, const PS2_State *pad)
     control_watch.armed = false;
     control_watch.centered_frames = 0U;
     Chassis_Stop(now);
-    Stepper_Stop();
   }
 
   if (!fresh_frame)
@@ -128,12 +187,11 @@ void Control_Update(uint32_t now, PS2_Event event, const PS2_State *pad)
     control_watch.armed = CONTROL_RECEIVER_LINK_VERIFIED == 1;
   }
 
-  /* 按住 SELECT 时停车。已解锁时，松键后的有效帧可以重新控制底盘。 */
+  /* 按住 SELECT 时停止底盘；松键后的有效帧可以重新控制底盘。 */
   const bool select_pressed = (pad->buttons & CONTROL_SELECT_MASK) != 0U;
   if (select_pressed)
   {
     Chassis_Stop(now);
-    Stepper_Stop();
     if (control_watch.armed && (CONTROL_RECEIVER_LINK_VERIFIED == 1))
     {
       return;
@@ -144,7 +202,6 @@ void Control_Update(uint32_t now, PS2_Event event, const PS2_State *pad)
   /* 失联后，两个摇杆都要连续三帧回中。解锁这帧仍保持停车。 */
   if (!control_watch.armed || (CONTROL_RECEIVER_LINK_VERIFIED != 1))
   {
-    Stepper_Stop();
     const Control_Stick right_stick = Control_ReadStick(pad->rx, pad->ry);
     if (left_stick.centered && right_stick.centered)
     {
@@ -161,8 +218,6 @@ void Control_Update(uint32_t now, PS2_Event event, const PS2_State *pad)
     }
     return;
   }
-
-  Stepper_SetJoystick(pad->ry);
 
   /* 上推是前进，左拨左摇杆是左移，右拨右摇杆是车头顺时针转。 */
   const int16_t forward = -left_stick.y;

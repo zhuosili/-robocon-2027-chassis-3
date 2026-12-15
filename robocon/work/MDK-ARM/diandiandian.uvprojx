@@ -440,6 +440,11 @@
               <FilePath>../Core/Src/ps2.c</FilePath>
             </File>
             <File>
+              <FileName>sbus.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Core/Src/sbus.c</FilePath>
+            </File>
+            <File>
               <FileName>control.c</FileName>
               <FileType>1</FileType>
               <FilePath>../Core/Src/control.c</FilePath>

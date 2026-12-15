@@ -28,6 +28,7 @@
 #include "control.h"
 #include "motor.h"
 #include "ps2.h"
+#include "sbus.h"
 #include "servo.h"
 #include "stepper.h"
 
@@ -51,6 +52,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
+static uint8_t stepper_initialized;
 
 /* USER CODE END PV */
 
@@ -103,13 +105,18 @@ int main(void)
   MX_TIM2_Init();
   MX_TIM3_Init();
   MX_TIM4_Init();
+  /* USART1/PA10 接收 FS-ST16 的 S.BUS；USART2 保持原 ESP32 接口。 */
+  MX_USART1_UART_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
   Motor_Init();
   Servo_Init();
   Stepper_Init(HAL_GetTick());
+  stepper_initialized = 1U;
   Control_Init();
   PS2_Init(HAL_GetTick());
+  /* 步进只读取 S.BUS CH2；PS2 继续服务底盘和舵机。 */
+  SBUS_Init(&huart1);
 /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -119,10 +126,12 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    const PS2_Event event = PS2_Poll(HAL_GetTick());
+    const uint32_t now = HAL_GetTick();
+    const PS2_Event event = PS2_Poll(now);
     const PS2_State pad = PS2_GetState();
-    Control_Update(HAL_GetTick(), event, &pad);
-    Stepper_Update(HAL_GetTick());
+    const SBUS_State sbus = SBUS_GetState(now);
+    Control_Update(now, event, &pad, &sbus);
+    Stepper_Update(now);
   }
   /* USER CODE END 3 */
 }
@@ -177,8 +186,12 @@ void SystemClock_Config(void)
 void Error_Handler(void)
 {
   /* USER CODE BEGIN Error_Handler_Debug */
-  /* 任意初始化/运行错误先制动四轮，清零已启动通道，再停止程序。 */
+  /* 任意初始化/运行错误先停止四轮和已初始化的步进电机，再停止程序。 */
   Motor_Stop(HAL_GetTick());
+  if (stepper_initialized != 0U)
+  {
+    Stepper_Stop();
+  }
   __disable_irq();
   while (1)
   {

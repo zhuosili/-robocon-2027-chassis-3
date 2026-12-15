@@ -4,13 +4,12 @@
 
 #include <stdbool.h>
 
-#define STEPPER_JOYSTICK_CENTER          128
-#define STEPPER_JOYSTICK_DEADZONE        20U
 #define STEPPER_MIN_SPEED_SPS            120U
 #define STEPPER_MAX_SPEED_SPS            2000U
 #define STEPPER_ACCELERATION_SPS_PER_SEC 8000U
 #define STEPPER_STEP_PULSE_US            5U
 #define STEPPER_TIMER_TICK_HZ            1000000U
+#define STEPPER_SBUS_MAX_TRAVEL          820U
 
 static int32_t target_speed_sps;
 static int32_t current_speed_sps;
@@ -71,22 +70,25 @@ void Stepper_Init(uint32_t now)
   __HAL_TIM_SET_COUNTER(&htim2, 0U);
 }
 
-void Stepper_SetJoystick(uint8_t right_y)
+void Stepper_SetSbusChannel(uint16_t channel_value)
 {
-  const int16_t offset = STEPPER_JOYSTICK_CENTER - (int16_t)right_y;
-  const uint16_t magnitude = (uint16_t)(offset < 0 ? -offset : offset);
-  if (magnitude <= STEPPER_JOYSTICK_DEADZONE)
+  const int32_t offset = (int32_t)STEPPER_SBUS_CENTER - channel_value;
+  uint32_t magnitude = (uint32_t)(offset < 0 ? -offset : offset);
+  if (magnitude <= STEPPER_SBUS_DEADBAND)
   {
     target_speed_sps = 0;
     return;
   }
 
-  const uint16_t travel = magnitude > 127U ? 127U : magnitude;
-  const uint32_t usable_travel = 127U - STEPPER_JOYSTICK_DEADZONE;
+  if (magnitude > STEPPER_SBUS_MAX_TRAVEL)
+  {
+    magnitude = STEPPER_SBUS_MAX_TRAVEL;
+  }
+  const uint32_t travel = magnitude - STEPPER_SBUS_DEADBAND;
+  const uint32_t usable_travel = STEPPER_SBUS_MAX_TRAVEL - STEPPER_SBUS_DEADBAND;
   const uint32_t speed_range = STEPPER_MAX_SPEED_SPS - STEPPER_MIN_SPEED_SPS;
   const uint32_t speed = STEPPER_MIN_SPEED_SPS +
-      ((uint32_t)(travel - STEPPER_JOYSTICK_DEADZONE) * speed_range) /
-      usable_travel;
+      (travel * speed_range) / usable_travel;
   target_speed_sps = offset > 0 ? (int32_t)speed : -(int32_t)speed;
 }
 
