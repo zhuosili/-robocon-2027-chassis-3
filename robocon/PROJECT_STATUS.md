@@ -12,7 +12,7 @@
 - V001 按原理图修正驱动板 2 B 通道的方向输入顺序。该通道目前对应左前轮。V002 的轮位及历史验证见对应备份和变更记录。
 - V000 基线来自 `C:\Users\ABC20\Desktop\diandiandian\ps2c - select - 3`。
 - 当前 `control.c` 对左摇杆采用径向死区，对转向只使用右摇杆横轴。右摇杆纵轴参与双摇杆回中解锁。
-- `bujin` 工作区将步进升降输入改为 FS-ST16 S.BUS CH2；PS2 底盘与舵机控制保留。USART1/PA10 接收 S.BUS，USART2/PA2/PA3 继续保留给 ESP32。
+- `bujin` 工作区将步进升降输入改为 FS-ST16 S.BUS CH2（上推原始值增大为上升、下拉减小为下降，回中停止；约 100 ms 无有效帧平滑停车）；PS2 底盘与舵机控制保留。USART1/PA10 接收 S.BUS，USART2/PA2/PA3 继续保留给 ESP32。
 
 ## 接口与关键参数
 
@@ -29,7 +29,7 @@
 | 底盘控制 | 按四个显式轮位分发 X 型麦轮混控。PWM 约 10 kHz，换向等待 100 ms。各通道反转值集中在 `motors` 表，待逐轮校准 | `Core/Src/chassis.c`、`Core/Src/motor.c`、`Core/Src/tim.c` |
 | PS2 手动模式 | 默认启用。中心值 128，10% 死区，连续 3 帧回中解锁，50 ms 有效帧超时，PWM 上限 40% | `Core/Src/control.c` |
 | 舵机接口 | PA8 / TIM1_CH1；50 Hz 周期 20 ms；1500 us 停止，左右方向键按住时以约 50% 速度逆/顺时针转动，松键或失联停止 | `diandiandian.ioc`、`Core/Src/tim.c`、`Core/Src/control.c`、`Core/Src/servo.c` |
-| 步进接口 | PA1 / TIM2_CH2 输出 STEP，PA15 输出 DIR；用户确认 FS-ST16 右摇杆纵轴为 CH2、前推时原始值低于中心，代码对应上升，回中停止；失控标志/无效帧或 100 ms 无有效帧时停车并要求连续三帧回中重启。S.BUS 由 USART1/PA10 按 100 kbit/s、8E2 接收；USART2 保持原 ESP32 预留。实物升降方向、中心读数、DIR 极性、驱动电流及行程限位待验证/接入 | `work/Core/Src/sbus.c`、`work/Core/Src/stepper.c`、`work/Core/Src/control.c`、`work/diandiandian.ioc` |
+| 步进接口 | PA1 / TIM2_CH2 输出 STEP，PA15 输出 DIR；手写通道图确认右摇杆上推 CH2 原始值增大、下拉减小，代码对应上升/下降，回中停止；约 100 ms 无有效帧时将目标速度置零平滑停车；默认全步 80～600 pulse/s（约 1.6～12 mm/s）、加速度 2000 pulse/s²，`STEPPER_DIR_INVERT` 可反转 DIR 极性。S.BUS 由 USART1/PA10 按 100 kbit/s、8E2 接收；USART2 保持原 ESP32 预留。实物升降方向、中心读数、驱动电流及行程限位待验证/接入 | `work/Core/Src/sbus.c`、`work/Core/Src/stepper.c`、`work/Core/Inc/stepper.h`、`work/Core/Src/control.c`、`work/diandiandian.ioc` |
 | ESP32 预留 | USART2，PA2 TX、PA3 RX，115200，8N1 | `Core/Src/usart.c`、`Docs/README.md` |
 | I2C2 | PB10 SCL、PB11 SDA，100 kHz | `diandiandian.ioc`、`Core/Src/i2c.c` |
 
@@ -44,7 +44,7 @@
 | PS2 轮询及控制层帧处理 | 复用现有 PS2 轮询和按键解析 | V006 | V006 向控制层注入帧事件和轴值 | 带教确认现用接收机通过连接与断联核验，型号、原始帧和轴读数待归档 |
 | 手动底盘混控、单轮驱动和换向等待 | 沿用 V003 轮位、混控和方向，PS2 上限 40% | V006 | V006 验证六种纯方向、混控限幅、四路独立 PWM 和 99/100 ms 换向边界 | 团队反馈 V001 四轮可转。现车架空轮向与车身动作待实测 |
 | 启动停止、SELECT、无效帧与超时停车 | 当前接收机默认启用，保留回中解锁和失联停车 | V006 | V006 验证三帧回中、SELECT 松键恢复、无效帧、过期帧、49/50 ms 超时和重连回中 | 现车上电锁、重连与停车待实测 |
-| 手柄舵机与步进电机控制、ESP32 通信协议 | 工作区保留 PS2 十字键舵机控制，步进升降改由 FS-ST16 S.BUS CH2 控制；步进使用 TIM2_CH2 脉冲和软件加减速，S.BUS 失联时停止脉冲 | 2026-12-15 ARM GNU Toolchain 14.3.1 全量编译/链接通过，0 错误；4 条 nosys 存根警告。Flash 15,336 B，RAM 3,688 B（含堆栈预留）；未做 Keil 构建 | 待 S.BUS 输入回归 | 待烧录与实物校准 |
+| 手柄舵机与步进电机控制、ESP32 通信协议 | 工作区保留 PS2 十字键舵机控制，步进升降改由 FS-ST16 S.BUS CH2 控制；步进使用 TIM2_CH2 脉冲和软件加减速，约 100 ms 无有效帧减速停车，无三帧回中解锁 | 2026-12-15 Keil µVision / ArmClang 6.24 全量构建通过，0 错误、0 警告；Program Size：Code 16,930 B、RO-data 458 B、RW-data 12 B、ZI-data 2,316 B | 待烧录后验证方向、速度与断联停车 | 待烧录与实物校准 |
 | 自动模式驱动与赛题流程 | 尚未开发 | 待实现 | 待实现 | 待实现 |
 
 - V001 在 `Current` 中通过 Keil MDK 5.43 全量构建，ArmClang 6.24，0 错误、0 警告。链接器统计 Flash 13,140 B / 64 KiB，RAM 2,176 B / 20 KiB。构建日志见 `MDK-ARM/diandiandian/build-V001.log`，详细包信息和内存见同目录 `diandiandian.build_log.htm` 和 `diandiandian.map`。
@@ -61,6 +61,7 @@
 - 按用户确认将舵机速度由 45% 调为 50%；目标脉宽约为左转 1000 us、右转 2000 us。Keil 全量构建通过，0 错误、83 警告；Program Size：Code 13,490 B、RO-data 454 B、RW-data 16 B、ZI-data 2,160 B。日志见 `work/MDK-ARM/build-PS2-servo-control-50pct.log`，新 HEX 位于 `work/MDK-ARM/diandiandian/diandiandian.hex`。未进行实物负载测试。
 - `bujin` 分支接入 DRV8825 步进升降控制：PA1 / TIM2_CH2 输出 5 us STEP 脉冲，PA15 输出 DIR；PS2 右摇杆纵轴控制脉冲频率，包含加减速及失联/SELECT 停止。Keil 全量构建通过，0 错误、86 警告；Program Size：Code 14,322 B、RO-data 454 B、RW-data 16 B、ZI-data 2,192 B。构建日志见 `work/MDK-ARM/build-bujin-stepper.log`。未进行独立软件回归、烧录或硬件实测。
 - FS-ST16 S.BUS 改造后的 ARM GCC 链接 HEX 已放在用户桌面，文件名 `FS-ST16-bujin-SBUS-2026-12-15.hex`。生成工具链与验证详情见 `CHANGELOG.md`；该文件尚未烧录，S.BUS 接收、失联停车和升降方向均待现场验证。
+- 2026-12-15 修复步进控制：解决 S.BUS 时间戳下溢误判、移除三帧回中解锁、按手写图修正 CH2 方向映射、增加 DIR 建立等待和 TIM2 更新事件、默认速度调整为 80～600 pulse/s。Keil µVision / ArmClang 6.24 全量构建通过，0 错误、0 警告；Program Size：Code 16,930 B、RO-data 458 B、RW-data 12 B、ZI-data 2,316 B；HEX 位于 `work/MDK-ARM/diandiandian/diandiandian.hex`。未烧录、未做独立软件回归或硬件实测；方向反转宏、实际升降方向、速度和断联停车待实车验证。
 
 ## Keil 迁移检查
 

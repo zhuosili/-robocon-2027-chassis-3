@@ -84,3 +84,11 @@
 - 按用户确认将已反相的 S.BUS 信号接入 PA10 / USART1_RX；USART1 配置为 100 kbit/s、8E2，USART2 保持原 115200 8N1 预留。
 - S.BUS 失控标志、错误帧或 100 ms 无有效帧时停止步进输出；恢复后连续三帧回中才重新使能。DRV8825 既有加减速和电机输出逻辑保留。用户已确认 CH2 为右摇杆纵轴且前推时原始值低于中心；实际升降方向、中心读数和 DIR 极性待实测确认。
 - 源码、CubeMX 与 Keil 工程配置已更新。2026-12-15 使用 STM32CubeIDE ARM GNU Toolchain 14.3.1，按 Keil 工程的 30 个 C 源文件及 STM32F103C8 启动文件完成全量编译和链接，0 错误；4 条 nosys 系统调用存根警告（`_close`、`_lseek`、`_read`、`_write`）。链接占用 Flash 15,336 B、RAM 3,688 B（含链接脚本预留的堆栈）。已生成桌面文件 `FS-ST16-bujin-SBUS-2026-12-15.hex`；Intel HEX 校验和与 0x08000000–0x08003BE7 地址范围检查通过。当前环境没有 Keil 命令行程序，因此未做 Keil 构建；未烧录、未做运行时软件回归或实物验证。
+
+## 2026-12-15 步进升降控制修复（bujin）
+
+- 日期 2026-12-15。修复 `SBUS_GetState` 使用主循环旧时间戳导致无符号时间差下溢、S.BUS 偶发误判失效并把步进锁死的问题：`SBUS_GetState` 改为在中断临界区内读取当前 `HAL_GetTick()`，`main.c` 在 `PS2_Poll` 之后再取时间传给控制层和步进模块。
+- 按桌面手写通道图修正 CH2 映射：右摇杆上推时 CH2 原始值增大对应上升，下拉减小对应下降，回中（中心 ±80 死区）停止。移除连续三帧回中解锁和坏帧锁死逻辑；约 100 ms 无有效帧时将目标速度置零，平滑减速停车。
+- `stepper.c/.h`：默认按 DRV8825 全步（200 步/圈、导程 4 mm）将速度设为 80～600 pulse/s（约 1.6～12 mm/s），加速度 2000 pulse/s²；新增 `STEPPER_DIR_INVERT` 方便实测反转方向；写 DIR 后等待至少 1 ms 再启动 STEP；启动 PWM 前产生 TIM2 更新事件提交 ARR/CCR 预装载；换向不再调用 `Error_Handler`。
+- 涉及文件：`work/Core/Inc/sbus.h`、`work/Core/Inc/stepper.h`、`work/Core/Src/sbus.c`、`work/Core/Src/stepper.c`、`work/Core/Src/control.c`、`work/Core/Src/main.c`、`PROJECT_STATUS.md`、`Docs/README.md`。
+- 验证：Keil µVision / ArmClang 6.24 全量构建通过，0 错误、0 警告；Program Size：Code 16,930 B、RO-data 458 B、RW-data 12 B、ZI-data 2,316 B；HEX 位于 `work/MDK-ARM/diandiandian/diandiandian.hex`。未烧录、未做硬件实测；CH2 中位/死区、实际升降方向、速度、细分及断联停车待实车验证。

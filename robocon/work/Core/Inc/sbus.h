@@ -12,7 +12,7 @@ typedef struct
 
 /* huart 必须是已初始化为 100 kbit/s、8E2 接收模式的 UART。 */
 void SBUS_Init(UART_HandleTypeDef *huart);
-/* 读取当前帧快照；now 使用 HAL_GetTick() 的毫秒单位。 */
-SBUS_State SBUS_GetState(uint32_t now);
+/* 读取当前帧快照；有效性使用临界区内读取的 HAL_GetTick() 判断。 */
+SBUS_State SBUS_GetState(void);
 
 #endif

@@ -140,11 +140,12 @@ void SBUS_Init(UART_HandleTypeDef *huart)
   }
 }
 
-SBUS_State SBUS_GetState(uint32_t now)
+SBUS_State SBUS_GetState(void)
 {
   SBUS_State state;
   const uint32_t interrupt_mask = __get_PRIMASK();
   __disable_irq();
+  const uint32_t now = HAL_GetTick();
 
   state.channel2 = sbus_channel2;
   state.sequence = sbus_frame_sequence;

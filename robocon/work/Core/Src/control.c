@@ -20,8 +20,6 @@
 #define CONTROL_DPAD_RIGHT_MASK 0x0020U
 #define CONTROL_DPAD_LEFT_MASK  0x0080U
 
-#define CONTROL_STEPPER_CENTER_FRAMES 3U
-
 typedef struct
 {
   uint8_t centered_frames;
@@ -40,52 +38,13 @@ typedef struct
 static volatile Control_State control_watch;
 static uint32_t last_valid_ms;
 static bool received_valid_frame;
-static uint8_t stepper_centered_frames;
-static uint8_t stepper_armed;
-static uint8_t stepper_has_sbus_sequence;
-static uint32_t last_sbus_sequence;
 
-/* S.BUS 断联后先停车，收到三帧不同的回中帧才允许步进电机运行。 */
+/* S.BUS 有效时直接跟随 CH2；无有效帧时将目标速度置零，平滑停车。 */
 static void Control_UpdateStepper(const SBUS_State *sbus)
 {
   if (sbus->valid == 0U)
   {
-    stepper_armed = 0U;
-    stepper_centered_frames = 0U;
-    stepper_has_sbus_sequence = 0U;
-    Stepper_Stop();
-    return;
-  }
-
-  if (stepper_armed == 0U)
-  {
-    if (sbus->sequence != last_sbus_sequence)
-    {
-      if ((stepper_has_sbus_sequence != 0U) &&
-          ((uint32_t)(sbus->sequence - last_sbus_sequence) != 1U))
-      {
-        stepper_centered_frames = 0U;
-      }
-      last_sbus_sequence = sbus->sequence;
-      stepper_has_sbus_sequence = 1U;
-      if ((sbus->channel2 >= STEPPER_SBUS_CENTER - STEPPER_SBUS_DEADBAND) &&
-          (sbus->channel2 <= STEPPER_SBUS_CENTER + STEPPER_SBUS_DEADBAND))
-      {
-        if (stepper_centered_frames < CONTROL_STEPPER_CENTER_FRAMES)
-        {
-          ++stepper_centered_frames;
-        }
-      }
-      else
-      {
-        stepper_centered_frames = 0U;
-      }
-
-      stepper_armed =
-          (stepper_centered_frames >= CONTROL_STEPPER_CENTER_FRAMES) ? 1U : 0U;
-    }
-
-    Stepper_Stop();
+    Stepper_SetSbusChannel(STEPPER_SBUS_CENTER);
     return;
   }
 
@@ -126,10 +85,6 @@ void Control_Init(void)
   control_watch = (Control_State){.receiver_verified = CONTROL_RECEIVER_LINK_VERIFIED == 1};
   last_valid_ms = 0U;
   received_valid_frame = false;
-  stepper_centered_frames = 0U;
-  stepper_armed = 0U;
-  stepper_has_sbus_sequence = 0U;
-  last_sbus_sequence = 0U;
 }
 
 void Control_Update(uint32_t now, PS2_Event event, const PS2_State *pad,

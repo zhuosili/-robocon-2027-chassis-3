@@ -126,10 +126,11 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    const uint32_t now = HAL_GetTick();
-    const PS2_Event event = PS2_Poll(now);
+    const uint32_t poll_now = HAL_GetTick();
+    const PS2_Event event = PS2_Poll(poll_now);
     const PS2_State pad = PS2_GetState();
-    const SBUS_State sbus = SBUS_GetState(now);
+    const SBUS_State sbus = SBUS_GetState();
+    const uint32_t now = HAL_GetTick();
     Control_Update(now, event, &pad, &sbus);
     Stepper_Update(now);
   }
