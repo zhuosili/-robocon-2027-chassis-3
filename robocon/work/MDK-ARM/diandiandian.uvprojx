@@ -460,6 +460,11 @@
               <FilePath>../Core/Src/servo.c</FilePath>
             </File>
             <File>
+              <FileName>gripper_servo.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Core/Src/gripper_servo.c</FilePath>
+            </File>
+            <File>
               <FileName>stepper.c</FileName>
               <FileType>1</FileType>
               <FilePath>../Core/Src/stepper.c</FilePath>

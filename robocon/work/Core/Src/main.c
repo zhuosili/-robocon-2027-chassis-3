@@ -29,6 +29,7 @@
 #include "motor.h"
 #include "sbus.h"
 #include "servo.h"
+#include "gripper_servo.h"
 #include "stepper.h"
 
 /* USER CODE END Includes */
@@ -109,6 +110,7 @@ int main(void)
   /* USER CODE BEGIN 2 */
   Motor_Init();
   Servo_Init();
+  Gripper_Init();
   Stepper_Init(HAL_GetTick());
   stepper_initialized = 1U;
   Control_Init();
@@ -125,6 +127,7 @@ int main(void)
     const uint32_t now = HAL_GetTick();
     const SBUS_State receiver = SBUS_GetState();
     Control_Update(now, &receiver);
+    Gripper_Task(now, &receiver);
     Stepper_Update(now);
   }
   /* USER CODE END 3 */

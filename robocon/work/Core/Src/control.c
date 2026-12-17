@@ -100,7 +100,7 @@ void Control_Update(uint32_t now, const SBUS_State *receiver)
   /* CH2 右摇杆上下直接控制步进升降，不等待底盘回中解锁。 */
   Stepper_SetSbusChannel(receiver->channels[CONTROL_STEPPER_SBUS_CHANNEL - 1U]);
 
-  /* SWC前推时CH7低于中间区，后推时高于中间区。 */
+  /* SWC（CH7）控制 PA8 旋转底座：前推顺时针、后推逆时针、中间停止。 */
   const uint16_t swc_channel = receiver->channels[CONTROL_SERVO_SBUS_CHANNEL - 1U];
   if (swc_channel < CONTROL_SERVO_SWC_FORWARD_MAX)
   {

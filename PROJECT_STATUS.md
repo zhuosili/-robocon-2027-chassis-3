@@ -1,6 +1,6 @@
 # 项目状态
 
-正式固件工程为 `robocon/work/`，当前方案使用 FS-ST16 遥控器通过 SBUS 控制底盘、夹爪舵机和步进升降。本页依据当前分支 `2` 的源码与配置、[robocon/PROJECT_STATUS.md](robocon/PROJECT_STATUS.md) 的历史过程记录整理；历史需求 [具体信息.md](具体信息.md) 中的 PS2 描述仅作留档。
+正式固件工程为 `robocon/work/`，当前方案使用 FS-ST16 遥控器通过 SBUS 控制底盘、旋转底座舵机、夹爪舵机和步进升降。本页依据当前分支 `2` 的源码与配置整理；早期 V000～V007 与 PS2 方案的过程记录保留在 Git 历史中；历史需求 [具体信息.md](具体信息.md) 中的 PS2 描述仅作留档。
 
 ## 已实现
 
@@ -9,25 +9,26 @@
 | FS-ST16 SBUS 接收 | USART1 PA10 RX，100000 baud、8E2，中断接收 25 字节 SBUS 帧并解析 16 路 11-bit 通道。见 [sbus.c](robocon/work/Core/Src/sbus.c)、[usart.c](robocon/work/Core/Src/usart.c) 和 [stm32f1xx_it.c](robocon/work/Core/Src/stm32f1xx_it.c)。 |
 | 底盘控制与混控 | 左摇杆 CH3/CH4 控制前后与横移，右摇杆横轴 CH1 控制原地转向；10% 死区，归一化范围 172/992/1811，PWM 上限 40%。见 [control.c](robocon/work/Core/Src/control.c) 和 [chassis.c](robocon/work/Core/Src/chassis.c)。 |
 | 四轮 PWM 开环驱动 | 四轮按实车轮位 1/2/3/4 = 右前/右后/左前/左后映射，约 10 kHz PWM，反向等待 100 ms；各轮电气反向参数集中在电机表。见 [motor.c](robocon/work/Core/Src/motor.c) 和 [tim.c](robocon/work/Core/Src/tim.c)。 |
-| 夹爪舵机控制 | SWC 对应 SBUS CH7：前推顺时针、后推逆时针、中位停止；PA8 / TIM1_CH1 输出 50 Hz PWM，停止脉宽 1500 us，目标速度指令 100%。见 [control.c](robocon/work/Core/Src/control.c)、[servo.c](robocon/work/Core/Src/servo.c) 和 [servo.h](robocon/work/Core/Inc/servo.h)。 |
+| 旋转底座舵机控制 | SWC（SBUS CH7）控制 PA8 / TIM1_CH1 的 360° 连续旋转舵机：前推顺时针、后推逆时针、中位停止；停止脉宽 1500 us，两侧最大 500/2500 us，目标速度指令 100%。见 [control.c](robocon/work/Core/Src/control.c)、[servo.c](robocon/work/Core/Src/servo.c) 和 [servo.h](robocon/work/Core/Inc/servo.h)。 |
+| 夹爪舵机控制 | SWA（SBUS CH5）控制 PA11 / TIM1_CH4 位置舵机：CH5 低于 1024 张开、高于 1024 闭合、等于 1024 保持；上电 1500 us（约 90° 张开端），限制 833～1500 us（约 30°～90°），开合速度 20 us/30 ms，异常时保持当前脉宽。见 [gripper_servo.c](robocon/work/Core/Src/gripper_servo.c)、[gripper_servo.h](robocon/work/Core/Inc/gripper_servo.h) 和 [main.c](robocon/work/Core/Src/main.c)。 |
 | 步进升降控制 | CH2（右摇杆上下）经 `Stepper_SetSbusChannel()` 控制 DRV8825 丝杆步进：PA1 / TIM2_CH2 输出 STEP，PA15 输出 DIR；全步参数为 80～1200 pulse/s、加速度 2000 pulse/s²、DIR 建立时间 1 ms，`STEPPER_DIR_INVERT = 0`。S.BUS 有效且未失控时直接响应 CH2，不等待底盘三帧回中解锁；见 [stepper.c](robocon/work/Core/Src/stepper.c)、[stepper.h](robocon/work/Core/Inc/stepper.h)、[control.c](robocon/work/Core/Src/control.c)、[main.c](robocon/work/Core/Src/main.c) 和 [tim.c](robocon/work/Core/Src/tim.c)。 |
-| 失联与异常保护 | 超过 50 ms 无有效帧，或 SBUS 报告帧丢失/failsafe 时，底盘和舵机同时停止并退出解锁；步进目标速度置中，按加速度平滑减速停车；恢复后底盘需 CH1/CH3/CH4 连续 3 帧回中才重新允许驱动，步进在有效帧恢复后直接跟随 CH2。见 [control.c](robocon/work/Core/Src/control.c) 和 [sbus.c](robocon/work/Core/Src/sbus.c)。 |
+| 失联与异常保护 | 超过 50 ms 无有效帧，或 SBUS 报告帧丢失/failsafe 时，底盘停止、旋转底座舵机回停止脉宽并退出解锁，步进目标速度置中并由 `Stepper_Update()` 平滑减速；夹爪在无有效帧、丢帧、failsafe 或超过 80 ms 时保持当前脉宽。恢复后底盘需 CH1/CH3/CH4 连续 3 帧回中才重新允许驱动，步进在有效帧恢复后直接跟随 CH2。见 [control.c](robocon/work/Core/Src/control.c)、[gripper_servo.c](robocon/work/Core/Src/gripper_servo.c) 和 [sbus.c](robocon/work/Core/Src/sbus.c)。 |
 | 工程与文档 | 旧 `xinban/` PS2 工程已从工作区移除，Git 历史保留；正式固件只保留 `robocon/work/` 的 FS-ST16 方案。 |
 
 ## 验证状态
 
 | 项目 | 当前记录 |
 | --- | --- |
-| Keil 构建 | 2026-12-17 对包含 FS-ST16 步进升降迁移的当前代码完成 Keil 全量构建：0 错误、0 警告；Program Size：Code=16,162 B、RO-data=422 B、RW-data=12 B、ZI-data=2,300 B；Flash 16,596 B（约 16.21 KiB），RAM 2,312 B（约 2.26 KiB）；HEX 位于 `robocon/work/MDK-ARM/diandiandian/diandiandian.hex`。 |
+| Keil 构建 | 2026-12-17 对包含 FS-ST16 底盘、旋转底座、夹爪和步进升降的当前代码完成 Keil 全量构建：0 错误、0 警告；Program Size：Code=16,402 B、RO-data=422 B、RW-data=12 B、ZI-data=2,316 B；Flash 16,836 B（约 16.44 KiB），RAM 2,328 B（约 2.27 KiB）；HEX 位于 `robocon/work/MDK-ARM/diandiandian/diandiandian.hex`。 |
 | FS-ST16 底盘与舵机实车测试 | 历史记录称用户在 2026-12-14 报告本轮测试通过；具体测试用例和失联/failsafe 专项覆盖范围未提供，**待确认**。 |
-| 100% 舵机速度指令 | 改为最大脉宽指令后未重新编译、烧录或实车测试，实际转速与方向**待验证**。 |
+| 100% 舵机速度指令 | 已随当前版本重新编译；实际转速与方向**待实车验证**。 |
 | 横移与组合方向 | 2026-12-14 修正车轮轮位映射后，纯前后和原地转向据反馈正常；修正后的横移及组合方向**待实车复测**。 |
-| 失联、恢复与回中解锁 | 需要在架空状态验证接收机断电/失联、failsafe、50 ms 超时、重新上电后连续 3 帧回中恢复，以及同时停止底盘和舵机；步进目标回中和平滑停车也待验证。 |
-| 舵机机械与供电 | PA8 的 50 Hz 输出、500/1500/2500 us 脉宽、实物旋转方向和外部 5 V 共地供电**待实物核对**。 |
+| 失联、恢复与回中解锁 | 需要在架空状态验证接收机断电/失联、failsafe、50 ms 超时、重新上电后连续 3 帧回中恢复，以及同时停止底盘/旋转底座舵机和步进；夹爪应保持当前脉宽，失联恢复后从正常步长继续。 |
+| 旋转底座舵机机械与供电 | PA8 的 50 Hz 输出、500/1500/2500 us 脉宽、实物旋转方向和外部 5 V 共地供电**待实物核对**。 |
+| 夹爪舵机机械与供电 | PA11 的 50 Hz 输出、833/1500 us 端点、约 30°～90° 角度、开合方向、20 us/30 ms 速度、失联保持及外部 5 V 共地供电**待实物验证**。 |
 | 步进升降实车测试 | 需在架空或卸荷状态验证 CH2 上推/下拉方向、80～1200 pulse/s 速度、失联/failsafe 停车、DRV8825 细分、限流和温升；**待实车验证**。 |
 
 ## 待开发与待确认
 
 - ESP32 预留接口（USART2 PA2/PA3）当前仍只有 CubeMX 配置，业务协议和逻辑待确认。
-- `robocon/PROJECT_STATUS.md`、`robocon/CHANGELOG.md` 记录了早期 V000～V007 与 PS2 方案的开发过程；当前状态以本页和 `robocon/work/` 源码为准。
-- 本次 FS-ST16 步进升降迁移修改了 `robocon/work/` 固件源码、CubeMX 配置、Keil 工程和文档；Keil 全量构建通过，但未进行烧录或实车测试。
+- 本次合并来自 `所有分支/servo-jiazhua` 的 FS-ST16 夹爪代码，复用当前 `sbus.c`，未引入 PS2 或旧 `fsst16_sbus`；已完成 Keil 编译，未进行烧录或实车测试。

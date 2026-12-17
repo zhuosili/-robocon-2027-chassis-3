@@ -98,7 +98,7 @@ void MX_TIM1_Init(void)
     Error_Handler();
   }
   /* USER CODE BEGIN TIM1_Init 2 */
-  /* Servo channels are configured here and remain disabled. */
+  /* CH1/PA8 旋转底座和 CH4/PA11 夹爪共用 20 ms 周期，由各自模块启动。 */
   /* USER CODE END TIM1_Init 2 */
   HAL_TIM_MspPostInit(&htim1);
 

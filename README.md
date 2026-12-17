@@ -4,7 +4,7 @@
 
 加油加油
 
-本仓库维护基于 STM32F103C8T6 的四轮 X 型麦克纳姆轮底盘。当前固件使用 FS-ST16 遥控器与 SBUS 接收机：CH3/CH4/CH1 控制底盘前后、横移和自转，CH7（SWC）控制夹爪舵机。正式固件工程在 [robocon/work/](robocon/work/)。
+本仓库维护基于 STM32F103C8T6 的四轮 X 型麦克纳姆轮底盘。当前固件使用 FS-ST16 遥控器与 SBUS 接收机：CH3/CH4/CH1 控制底盘前后、横移和自转，CH7（SWC）控制旋转底座舵机，CH5（SWA）控制夹爪舵机，CH2 控制步进升降。正式固件工程在 [robocon/work/](robocon/work/)。
 
 ## 手柄控制
 
@@ -13,9 +13,11 @@
 | FS-ST16 左摇杆上下（CH3） | 底盘前进/后退 |
 | FS-ST16 左摇杆左右（CH4） | 底盘左右横移 |
 | FS-ST16 右摇杆左右（CH1） | 底盘原地转向 |
-| FS-ST16 SWC（CH7） | 夹爪舵机顺时针/逆时针转动，中位停止 |
+| FS-ST16 右摇杆上下（CH2） | 步进电机升降，中位停止 |
+| FS-ST16 SWC（CH7） | 旋转底座舵机顺时针/逆时针转动，中位停止 |
+| FS-ST16 SWA（CH5） | 夹爪舵机张开/闭合，脉宽限制在约 30°～90° |
 
-底盘采用 10% 摇杆死区、40% PWM 上限，启动或失联恢复后需连续 3 帧回中才重新解锁；无有效帧超过 50 ms 或接收机报告 failsafe/帧丢失时，底盘和舵机停止。接口与时序见 [FS-ST16/SBUS 协议](Docs/FS-ST16-SBUS.md)。
+底盘采用 10% 摇杆死区、40% PWM 上限，启动或失联恢复后需连续 3 帧回中才重新解锁；无有效帧超过 50 ms 或接收机报告 failsafe/帧丢失时，底盘、旋转底座舵机和步进停止，夹爪保持当前位置。接口与时序见 [FS-ST16/SBUS 协议](Docs/FS-ST16-SBUS.md)。
 
 ## 目录
 
@@ -36,4 +38,4 @@
 3. 编译输出 HEX 位于 `robocon/work/MDK-ARM/diandiandian/diandiandian.hex`，构建会覆盖该文件。仓库中的 HEX 可能是旧产物，烧录前请先按当前源码重新编译确认。
 4. 使用 ST-Link 烧录前，先在 Keil 中确认 SWD 能连接目标。烧录和实车测试由团队统一安排。
 
-可调参数主要位于 [control.c](robocon/work/Core/Src/control.c)、[motor.c](robocon/work/Core/Src/motor.c) 和 [servo.h](robocon/work/Core/Inc/servo.h)，底盘混控在 [chassis.c](robocon/work/Core/Src/chassis.c)。协作时可从 `1` 分支建立任务分支，完成后在变更记录中注明影响范围和验证结果。
+可调参数主要位于 [control.c](robocon/work/Core/Src/control.c)、[motor.c](robocon/work/Core/Src/motor.c)、[servo.h](robocon/work/Core/Inc/servo.h)、[gripper_servo.h](robocon/work/Core/Inc/gripper_servo.h) 和 [stepper.h](robocon/work/Core/Inc/stepper.h)，底盘混控在 [chassis.c](robocon/work/Core/Src/chassis.c)。协作时可从 `1` 分支建立任务分支，完成后在变更记录中注明影响范围和验证结果。

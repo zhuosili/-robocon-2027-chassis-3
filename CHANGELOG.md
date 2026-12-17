@@ -1,6 +1,12 @@
 # 变更记录
 
-## 2026-12-17
+## 2026-12-17 合并 FS-ST16 夹爪舵机控制
+
+- 从 `所有分支/servo-jiazhua` 仅迁移夹爪舵机控制：新增 `robocon/work/Core/Src/gripper_servo.c`、`Core/Inc/gripper_servo.h`，PA11 / TIM1_CH4 由 FS-ST16 SBUS CH5（SWA）控制；保留上电 1500 us、833～1500 us 限幅、20 us/30 ms 开合速度和异常时保持当前脉宽的原行为。
+- 复用当前 `robocon/work/Core/Src/sbus.c` 的 SBUS 快照，不引入 `servo-jiazhua` 的 `fsst16_sbus.c/.h`、PS2 或旧底盘代码；现有 PA8 旋转底座（CH7/SWC）、底盘、步进和失联保护保持不变。
+- Keil 全量构建通过：0 Error(s), 0 Warning(s)；Program Size：Code=16,402 B、RO-data=422 B、RW-data=12 B、ZI-data=2,316 B；HEX 位于 `robocon/work/MDK-ARM/diandiandian/diandiandian.hex`。夹爪实际角度、方向和失联保持行为待实车验证。
+
+## 2026-12-17 清理 xinban 并统一文档
 
 - 删除不再使用的 `xinban/` PS2 底盘工程，正式固件统一为 `robocon/work/` 下的 FS-ST16 SBUS 底盘与夹爪舵机工程。
 - 更新根目录 [README.md](README.md)、[AGENTS.md](AGENTS.md)、[PROJECT_STATUS.md](PROJECT_STATUS.md)，把工程入口、手柄方案和验证状态切换到 FS-ST16。
