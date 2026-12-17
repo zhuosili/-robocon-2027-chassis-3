@@ -63,6 +63,8 @@ void Error_Handler(void);
 #define MOTOR2_BIN2_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
+#define STEPPER_DIR_Pin GPIO_PIN_15
+#define STEPPER_DIR_GPIO_Port GPIOA
 
 /* USER CODE END Private defines */
 

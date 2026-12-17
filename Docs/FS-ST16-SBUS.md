@@ -1,6 +1,6 @@
 # FS-ST16 / SBUS 通信协议
 
-本页记录当前固件使用的 FS-ST16 SBUS 子集，依据 [sbus.c](../robocon/work/Core/Src/sbus.c)、[usart.c](../robocon/work/Core/Src/usart.c)、[control.c](../robocon/work/Core/Src/control.c) 和 [sbus.h](../robocon/work/Core/Inc/sbus.h)。
+本页记录当前固件使用的 FS-ST16 SBUS 子集，依据 [sbus.c](../robocon/work/Core/Src/sbus.c)、[usart.c](../robocon/work/Core/Src/usart.c)、[control.c](../robocon/work/Core/Src/control.c) 和 [sbus.h](../robocon/work/Core/Inc/sbus.h)；步进升降部分见 [stepper.c](../robocon/work/Core/Src/stepper.c) 和 [stepper.h](../robocon/work/Core/Inc/stepper.h)。
 
 ## 串口与帧格式
 
@@ -24,18 +24,19 @@
 | CH4 | 左摇杆左右 | 左右横移；通道正值为右，控制计算中取负作为左移 |
 | CH1 | 右摇杆左右 | 原地转向；正值为顺时针，负值为逆时针 |
 | CH7 | SWC 拨杆 | 前推（原始值小于 582）夹爪舵机顺时针，后推（大于 1401）逆时针，中间停止 |
-| CH2 | 右摇杆上下 | 当前底盘控制不使用 |
+| CH2 | 右摇杆上下 | 步进电机升降：原始值增大（上推）对应上升，减小（下拉）对应下降；中位及 ±80 死区内停止 |
 
 左摇杆 CH3/CH4 使用 10% 圆形死区，右摇杆 CH1 使用 10% 一维死区；在死区外恢复比例控制，并保留原来的方向比例。
 
-## 底盘与舵机行为
+## 底盘、舵机与步进行为
 
 - **解锁条件**：初始化后底盘处于未解锁状态；只有收到连续 3 个新的有效帧，且 CH1、CH3、CH4 的归一化输入均为 0，才允许底盘驱动。解锁帧本身保持停车，之后的新帧才输出驱动。
 - **底盘输出**：通过 [chassis.c](../robocon/work/Core/Src/chassis.c) 进行 X 型麦轮混控，PWM 上限为 40%，四轮同时超限时等比例缩放；换向由 [motor.c](../robocon/work/Core/Src/motor.c) 处理。
 - **舵机输出**：只要当前帧有效且未报告 failsafe，就按 CH7 输出目标；CH7 低于 582 调用顺时针接口，高于 1401 调用逆时针接口，中间调用停止接口。当前目标速度指令为 100%，停止脉宽 1500 us，两侧最大脉宽 500/2500 us。
-- **失联与超时**：没有 `SBUS_FLAG_HAS_FRAME`、距离上一有效帧达到 50 ms，或状态标志包含帧丢失/failsafe 时，控制逻辑立即调用 `Servo_Stop()` 和 `Chassis_Stop()`，清除解锁状态并返回。恢复后必须重新连续 3 帧回中才能驱动底盘。
+- **步进输出**：只要当前帧有效且未报告 failsafe，就按 CH2 原始值调用 `Stepper_SetSbusChannel()`；不等待底盘三帧回中解锁。中心 992、死区 ±80，有效行程到 ±820，目标速度范围 80～1200 pulse/s、加速度 2000 pulse/s²。PA1 / TIM2_CH2 输出 STEP，PA15 输出 DIR，DIR 建立等待 1 ms；默认按全步（200 步/圈、导程 4 mm）计算，实际速度取决于 DRV8825 细分。
+- **失联与超时**：没有 `SBUS_FLAG_HAS_FRAME`、距离上一有效帧达到 50 ms，或状态标志包含帧丢失/failsafe 时，控制逻辑立即调用 `Servo_Stop()` 和 `Chassis_Stop()`，并将步进目标置中，由 `Stepper_Update()` 平滑减速停车；恢复后底盘必须重新连续 3 帧回中才能驱动，步进在有效帧恢复后直接跟随 CH2。
 - **新帧判定**：只有 `frame_sequence` 发生变化的帧才会驱动底盘，避免主循环重复使用同一帧。
 
 ## 验证说明
 
-2026-12-14 的记录显示用户报告 FS-ST16 底盘和 SWC 舵机测试通过，但具体用例清单以及失联/failsafe 专项覆盖范围尚未补充；随后将舵机目标速度指令改为 100% 的提交尚未重新编译或实车验证。当前验证状态见 [项目状态](../PROJECT_STATUS.md)。
+2026-12-14 的记录显示用户报告 FS-ST16 底盘和 SWC 舵机测试通过，但具体用例清单以及失联/failsafe 专项覆盖范围尚未补充。2026-12-17 将已验证的 FS-ST16 步进升降模块迁移到分支 2，Keil 全量构建通过（0 错误、0 警告，Code=16,162 B、RO-data=422 B、RW-data=12 B、ZI-data=2,300 B）；步进实际升降方向、DRV8825 细分/限流、失联停车和温升仍需实车验证。当前验证状态见 [项目状态](../PROJECT_STATUS.md)。

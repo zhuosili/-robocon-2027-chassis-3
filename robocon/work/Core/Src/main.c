@@ -29,6 +29,7 @@
 #include "motor.h"
 #include "sbus.h"
 #include "servo.h"
+#include "stepper.h"
 
 /* USER CODE END Includes */
 
@@ -50,6 +51,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
+static uint8_t stepper_initialized;
 
 /* USER CODE END PV */
 
@@ -107,6 +109,8 @@ int main(void)
   /* USER CODE BEGIN 2 */
   Motor_Init();
   Servo_Init();
+  Stepper_Init(HAL_GetTick());
+  stepper_initialized = 1U;
   Control_Init();
   SBUS_Init();
 /* USER CODE END 2 */
@@ -121,6 +125,7 @@ int main(void)
     const uint32_t now = HAL_GetTick();
     const SBUS_State receiver = SBUS_GetState();
     Control_Update(now, &receiver);
+    Stepper_Update(now);
   }
   /* USER CODE END 3 */
 }
@@ -175,8 +180,12 @@ void SystemClock_Config(void)
 void Error_Handler(void)
 {
   /* USER CODE BEGIN Error_Handler_Debug */
-  /* 任意初始化/运行错误先制动四轮，清零已启动通道，再停止程序。 */
+  /* 任意初始化/运行错误先停止四轮和已初始化的步进电机，再停止程序。 */
   Motor_Stop(HAL_GetTick());
+  if (stepper_initialized != 0U)
+  {
+    Stepper_Stop();
+  }
   __disable_irq();
   while (1)
   {

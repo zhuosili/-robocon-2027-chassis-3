@@ -1,6 +1,7 @@
 #include "control.h"
 #include "chassis.h"
 #include "servo.h"
+#include "stepper.h"
 
 #include <math.h>
 #include <stdbool.h>
@@ -11,6 +12,7 @@
 #define CONTROL_SERVO_SBUS_CHANNEL       7U
 #define CONTROL_SERVO_SWC_FORWARD_MAX    ((CONTROL_SBUS_MIN + CONTROL_SBUS_CENTER) / 2U)
 #define CONTROL_SERVO_SWC_BACKWARD_MIN  ((CONTROL_SBUS_CENTER + CONTROL_SBUS_MAX) / 2U)
+#define CONTROL_STEPPER_SBUS_CHANNEL    2U
 #define CONTROL_DEADZONE_RADIUS 0.10f /* Fraction of one-sided stick travel. */
 #define CONTROL_CENTER_FRAMES   3U
 #define CONTROL_TIMEOUT_MS      50U
@@ -90,8 +92,13 @@ void Control_Update(uint32_t now, const SBUS_State *receiver)
     control_watch.centered_frames = 0U;
     Servo_Stop();
     Chassis_Stop(now);
+    /* 无效帧或失控时目标回中，由 Stepper_Update 平滑减速停车。 */
+    Stepper_SetSbusChannel(STEPPER_SBUS_CENTER);
     return;
   }
+
+  /* CH2 右摇杆上下直接控制步进升降，不等待底盘回中解锁。 */
+  Stepper_SetSbusChannel(receiver->channels[CONTROL_STEPPER_SBUS_CHANNEL - 1U]);
 
   /* SWC前推时CH7低于中间区，后推时高于中间区。 */
   const uint16_t swc_channel = receiver->channels[CONTROL_SERVO_SBUS_CHANNEL - 1U];
