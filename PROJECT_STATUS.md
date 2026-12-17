@@ -10,6 +10,7 @@
 | 底盘控制与混控 | 左摇杆 CH3/CH4 控制前后与横移，右摇杆横轴 CH1 控制原地转向；10% 死区，归一化范围 172/992/1811，PWM 上限 40%。见 [control.c](robocon/work/Core/Src/control.c) 和 [chassis.c](robocon/work/Core/Src/chassis.c)。 |
 | 四轮 PWM 开环驱动 | 四轮按实车轮位 1/2/3/4 = 右前/右后/左前/左后映射，约 10 kHz PWM，反向等待 100 ms；各轮电气反向参数集中在电机表。见 [motor.c](robocon/work/Core/Src/motor.c) 和 [tim.c](robocon/work/Core/Src/tim.c)。 |
 | 旋转底座舵机控制 | SWC（SBUS CH7）控制 PA8 / TIM1_CH1 的 360° 连续旋转舵机：前推顺时针、后推逆时针、中位停止；停止脉宽 1500 us，两侧最大 500/2500 us，目标速度指令 100%。见 [control.c](robocon/work/Core/Src/control.c)、[servo.c](robocon/work/Core/Src/servo.c) 和 [servo.h](robocon/work/Core/Inc/servo.h)。 |
+| 传送带舵机控制 | SWB（SBUS CH6）控制 PA9 / TIM1_CH2 的 360° 连续旋转舵机：上推顺时针前送、下推逆时针回送、中位停止；无有效 SBUS 帧、帧丢失或 failsafe 时输出 1500 us 停止脉宽。代码已写入，Keil 编译和实车方向/中位校准待验证。 |
 | 夹爪舵机控制 | SWA（SBUS CH5）控制 PA11 / TIM1_CH4 位置舵机：CH5 低于 1024 张开、高于 1024 闭合、等于 1024 保持；上电 1500 us（约 90° 张开端），限制 833～1500 us（约 30°～90°），开合速度 20 us/30 ms，异常时保持当前脉宽。见 [gripper_servo.c](robocon/work/Core/Src/gripper_servo.c)、[gripper_servo.h](robocon/work/Core/Inc/gripper_servo.h) 和 [main.c](robocon/work/Core/Src/main.c)。 |
 | 步进升降控制 | CH2（右摇杆上下）经 `Stepper_SetSbusChannel()` 控制 DRV8825 丝杆步进：PA1 / TIM2_CH2 输出 STEP，PA15 输出 DIR；全步参数为 80～1200 pulse/s、加速度 2000 pulse/s²、DIR 建立时间 1 ms，`STEPPER_DIR_INVERT = 0`。S.BUS 有效且未失控时直接响应 CH2，不等待底盘三帧回中解锁；见 [stepper.c](robocon/work/Core/Src/stepper.c)、[stepper.h](robocon/work/Core/Inc/stepper.h)、[control.c](robocon/work/Core/Src/control.c)、[main.c](robocon/work/Core/Src/main.c) 和 [tim.c](robocon/work/Core/Src/tim.c)。 |
 | 失联与异常保护 | 超过 50 ms 无有效帧，或 SBUS 报告帧丢失/failsafe 时，底盘停止、旋转底座舵机回停止脉宽并退出解锁，步进目标速度置中并由 `Stepper_Update()` 平滑减速；夹爪在无有效帧、丢帧、failsafe 或超过 80 ms 时保持当前脉宽。恢复后底盘需 CH1/CH3/CH4 连续 3 帧回中才重新允许驱动，步进在有效帧恢复后直接跟随 CH2。见 [control.c](robocon/work/Core/Src/control.c)、[gripper_servo.c](robocon/work/Core/Src/gripper_servo.c) 和 [sbus.c](robocon/work/Core/Src/sbus.c)。 |
@@ -20,6 +21,7 @@
 | 项目 | 当前记录 |
 | --- | --- |
 | Keil 构建 | 2026-12-17 对包含 FS-ST16 底盘、旋转底座、夹爪和步进升降的当前代码完成 Keil 全量构建：0 错误、0 警告；Program Size：Code=16,402 B、RO-data=422 B、RW-data=12 B、ZI-data=2,316 B；Flash 16,836 B（约 16.44 KiB），RAM 2,328 B（约 2.27 KiB）；HEX 位于 `robocon/work/MDK-ARM/diandiandian/diandiandian.hex`。 |
+| 传送带舵机代码 | 已加入 SWB/CH6 控制与 PA9/TIM1_CH2 PWM 配置；USART1 改为仅接收 SBUS，以释放原 USART1_TX 引脚 PA9。Keil 构建、PWM 脉宽和实车正反方向/中位停止**待验证**。 |
 | FS-ST16 底盘与舵机实车测试 | 历史记录称用户在 2026-12-14 报告本轮测试通过；具体测试用例和失联/failsafe 专项覆盖范围未提供，**待确认**。 |
 | 100% 舵机速度指令 | 已随当前版本重新编译；实际转速与方向**待实车验证**。 |
 | 横移与组合方向 | 2026-12-14 修正车轮轮位映射后，纯前后和原地转向据反馈正常；修正后的横移及组合方向**待实车复测**。 |

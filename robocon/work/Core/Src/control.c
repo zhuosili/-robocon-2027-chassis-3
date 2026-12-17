@@ -12,6 +12,9 @@
 #define CONTROL_SERVO_SBUS_CHANNEL       7U
 #define CONTROL_SERVO_SWC_FORWARD_MAX    ((CONTROL_SBUS_MIN + CONTROL_SBUS_CENTER) / 2U)
 #define CONTROL_SERVO_SWC_BACKWARD_MIN  ((CONTROL_SBUS_CENTER + CONTROL_SBUS_MAX) / 2U)
+#define CONTROL_CONVEYOR_SBUS_CHANNEL    6U
+#define CONTROL_CONVEYOR_REVERSE_MAX    ((CONTROL_SBUS_MIN + CONTROL_SBUS_CENTER) / 2U)
+#define CONTROL_CONVEYOR_FORWARD_MIN    ((CONTROL_SBUS_CENTER + CONTROL_SBUS_MAX) / 2U)
 #define CONTROL_STEPPER_SBUS_CHANNEL    2U
 #define CONTROL_DEADZONE_RADIUS 0.10f /* Fraction of one-sided stick travel. */
 #define CONTROL_CENTER_FRAMES   3U
@@ -91,6 +94,7 @@ void Control_Update(uint32_t now, const SBUS_State *receiver)
     control_watch.armed = false;
     control_watch.centered_frames = 0U;
     Servo_Stop();
+    ConveyorServo_Stop();
     Chassis_Stop(now);
     /* 无效帧或失控时目标回中，由 Stepper_Update 平滑减速停车。 */
     Stepper_SetSbusChannel(STEPPER_SBUS_CENTER);
@@ -113,6 +117,21 @@ void Control_Update(uint32_t now, const SBUS_State *receiver)
   else
   {
     Servo_Stop();
+  }
+
+  /* SWB（CH6）上推为正：顺时针送料；下推为负：逆时针退料。 */
+  const uint16_t swb_channel = receiver->channels[CONTROL_CONVEYOR_SBUS_CHANNEL - 1U];
+  if (swb_channel > CONTROL_CONVEYOR_FORWARD_MIN)
+  {
+    ConveyorServo_SetClockwisePercent(CONVEYOR_SERVO_TARGET_SPEED_PERCENT);
+  }
+  else if (swb_channel < CONTROL_CONVEYOR_REVERSE_MAX)
+  {
+    ConveyorServo_SetCounterClockwisePercent(CONVEYOR_SERVO_TARGET_SPEED_PERCENT);
+  }
+  else
+  {
+    ConveyorServo_Stop();
   }
 
   const bool new_frame = receiver->frame_sequence != last_frame_sequence;
