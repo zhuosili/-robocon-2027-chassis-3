@@ -4,32 +4,36 @@
 
 加油加油
 
-本仓库的 `1` 分支维护 STM32F103C8T6 四轮 X 型麦克纳姆轮底盘。正式工程在 [xinban/](xinban/)。PS2 无线手柄的左摇杆控制平移，右摇杆横轴控制自转，两者可同时操作。
+本仓库维护基于 STM32F103C8T6 的四轮 X 型麦克纳姆轮底盘。当前固件使用 FS-ST16 遥控器与 SBUS 接收机：CH3/CH4/CH1 控制底盘前后、横移和自转，CH7（SWC）控制夹爪舵机。正式固件工程在 [robocon/work/](robocon/work/)。
+
+## 手柄控制
+
+| 输入 | 功能 |
+| --- | --- |
+| FS-ST16 左摇杆上下（CH3） | 底盘前进/后退 |
+| FS-ST16 左摇杆左右（CH4） | 底盘左右横移 |
+| FS-ST16 右摇杆左右（CH1） | 底盘原地转向 |
+| FS-ST16 SWC（CH7） | 夹爪舵机顺时针/逆时针转动，中位停止 |
+
+底盘采用 10% 摇杆死区、40% PWM 上限，启动或失联恢复后需连续 3 帧回中才重新解锁；无有效帧超过 50 ms 或接收机报告 failsafe/帧丢失时，底盘和舵机停止。接口与时序见 [FS-ST16/SBUS 协议](Docs/FS-ST16-SBUS.md)。
 
 ## 目录
 
 | 路径 | 用途 |
 | --- | --- |
-| [xinban/](xinban/) | 正式固件工程，包含应用代码、HAL/CMSIS、CubeMX 配置、Keil 工程和 VS Code 任务 |
+| [robocon/work/](robocon/work/) | 正式固件工程，包含应用代码、HAL/CMSIS、CubeMX 配置、Keil 工程和 HEX |
+| [robocon/Docs/](robocon/Docs/) | 团队过程资料与历史接口说明 |
 | [AGENTS.md](AGENTS.md) | 团队协作和 AI 辅助开发约定 |
 | [CHANGELOG.md](CHANGELOG.md) | 仓库变更记录 |
-| [PROJECT_STATUS.md](PROJECT_STATUS.md) | 功能进度、证据和待验证项 |
-| [Docs/](Docs/) | [硬件资料](Docs/Hardware.md)、[接线和引脚](Docs/Wiring.md)、[PS2 通信协议](Docs/PS2-Protocol.md) |
-| [具体信息.md](具体信息.md)、[具体信息.assets/](具体信息.assets/) | 原始需求和电机参数图 |
-
-旧工程及其资料可从 [整理前的 Git 快照](https://github.com/zhuosili/-robocon-2027-chassis-3/tree/b5296812c5daf5eb03b0d5135523110f023132b1/robocon) 查阅。
+| [PROJECT_STATUS.md](PROJECT_STATUS.md) | 当前功能状态、验证证据和待验证项 |
+| [Docs/](Docs/) | [硬件资料](Docs/Hardware.md)、[接线和引脚](Docs/Wiring.md)、[FS-ST16/SBUS 协议](Docs/FS-ST16-SBUS.md) |
+| [具体信息.md](具体信息.md)、[具体信息.assets/](具体信息.assets/) | 原始需求、历史 PS2 需求留档和电机参数图 |
 
 ## 开发方式
 
-1. 在 VS Code 中把仓库内的 `xinban/` 文件夹作为工作区打开，使任务中的 `${workspaceFolder}` 指向正式工程。STM32CubeMX 配置入口为 [xinban.ioc](xinban/xinban.ioc)，其中记录了 CubeMX 6.18.1 和 STM32Cube FW_F1 V1.8.7。
-2. 在 Keil MDK v5 中打开 [xinban.uvprojx](xinban/MDK-ARM/xinban.uvprojx)，选择 `xinban` 目标。工程配置使用 ARM Compiler 5，已有编译记录使用 AC5 5.06 update 7。
-3. 使用现有 `Build xinban (Keil AC5)` 任务，或在 PowerShell 中向 [build-ac5-lite.cmd](xinban/MDK-ARM/build-ac5-lite.cmd) 传入本机 `UV4.exe` 路径。VS Code 任务和 IntelliSense 的本机路径可分别查看 [tasks.json](xinban/.vscode/tasks.json) 和 [c_cpp_properties.json](xinban/.vscode/c_cpp_properties.json)。路径不匹配时可直接使用命令行或 Keil。
-4. 使用 ST-Link 烧录前，先在 Keil 中确认 SWD 能连接目标。VS Code 的 `Flash xinban (ST-Link)` 任务会先编译再烧录。构建的 HEX 位于 [xinban/MDK-ARM/xinban/xinban.hex](xinban/MDK-ARM/xinban/xinban.hex)，构建可能覆盖该文件。
+1. 在 Keil MDK v5 中打开 [diandiandian.uvprojx](robocon/work/MDK-ARM/diandiandian.uvprojx)，选择 `diandiandian` 目标。工程使用 ARM Compiler 5。
+2. STM32CubeMX 配置入口为 [diandiandian.ioc](robocon/work/diandiandian.ioc)。
+3. 编译输出 HEX 位于 `robocon/work/MDK-ARM/diandiandian/diandiandian.hex`，构建会覆盖该文件。仓库中的 HEX 可能是旧产物，烧录前请先按当前源码重新编译确认。
+4. 使用 ST-Link 烧录前，先在 Keil 中确认 SWD 能连接目标。烧录和实车测试由团队统一安排。
 
-从仓库根目录运行时，将示例里的 Keil 安装路径换成本机路径。
-
-```powershell
-& '.\xinban\MDK-ARM\build-ac5-lite.cmd' 'C:\Keil_v5\UV4\UV4.exe'
-```
-
-底盘参数集中在 [chassis_config.h](xinban/Core/Inc/chassis_config.h)。协作时可从 `1` 分支建立任务分支，完成后在变更记录中注明影响范围和验证结果。
+可调参数主要位于 [control.c](robocon/work/Core/Src/control.c)、[motor.c](robocon/work/Core/Src/motor.c) 和 [servo.h](robocon/work/Core/Inc/servo.h)，底盘混控在 [chassis.c](robocon/work/Core/Src/chassis.c)。协作时可从 `1` 分支建立任务分支，完成后在变更记录中注明影响范围和验证结果。

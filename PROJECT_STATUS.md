@@ -1,31 +1,31 @@
 # 项目状态
 
-正式工程为 `1` 分支的 [xinban/](xinban/)。状态依据为固件基线 `b529681`、[原始需求](具体信息.md)、[固件历史日志](xinban/log.md)和项目负责人反馈。
+正式固件工程为 `robocon/work/`，当前方案使用 FS-ST16 遥控器通过 SBUS 控制底盘和夹爪舵机。本页依据当前分支 `2` 的源码与配置、[robocon/PROJECT_STATUS.md](robocon/PROJECT_STATUS.md) 的历史过程记录整理；历史需求 [具体信息.md](具体信息.md) 中的 PS2 描述仅作留档。
 
 ## 已实现
 
 | 功能 | 现状及证据 |
 | --- | --- |
-| PS2 手柄控制 | 用户反馈已能用手柄控制底盘。源码读取模拟模式的左摇杆 X/Y 和右摇杆 X。见 [ps2_pad.c](xinban/Core/Src/ps2_pad.c)。 |
-| X 型麦轮解算 | 左杆全向平移，右杆横轴自转，支持叠加。默认左杆圆形死区和右杆横轴死区均为 10%，四轮超限时等比例缩放。见 [chassis_motion.c](xinban/Core/Src/chassis_motion.c)。 |
-| 四路 PWM 开环驱动 | 最大驱动占空比默认 30%，带加减速斜坡和反转先归零。左右摇杆对应轴和四个轮位均有方向修正参数。见 [chassis_config.h](xinban/Core/Inc/chassis_config.h) 和 [chassis_drive.c](xinban/Core/Src/chassis_drive.c)。 |
-| 通信异常与复位处理 | 无响应、无效帧、非支持模式及轮询超时进入高阻滑行。异常后使用新的有效帧，独立看门狗复位后须先收到回中指令。实现见 [chassis_drive.c](xinban/Core/Src/chassis_drive.c)，实车验证见下表。 |
-| AC5 构建 | 历史日志记录 AC5 5.06 update 7 全量编译和链接通过，0 错误、0 警告。仓库含 [HEX](xinban/MDK-ARM/xinban/xinban.hex)。 |
+| FS-ST16 SBUS 接收 | USART1 PA10 RX，100000 baud、8E2，中断接收 25 字节 SBUS 帧并解析 16 路 11-bit 通道。见 [sbus.c](robocon/work/Core/Src/sbus.c)、[usart.c](robocon/work/Core/Src/usart.c) 和 [stm32f1xx_it.c](robocon/work/Core/Src/stm32f1xx_it.c)。 |
+| 底盘控制与混控 | 左摇杆 CH3/CH4 控制前后与横移，右摇杆横轴 CH1 控制原地转向；10% 死区，归一化范围 172/992/1811，PWM 上限 40%。见 [control.c](robocon/work/Core/Src/control.c) 和 [chassis.c](robocon/work/Core/Src/chassis.c)。 |
+| 四轮 PWM 开环驱动 | 四轮按实车轮位 1/2/3/4 = 右前/右后/左前/左后映射，约 10 kHz PWM，反向等待 100 ms；各轮电气反向参数集中在电机表。见 [motor.c](robocon/work/Core/Src/motor.c) 和 [tim.c](robocon/work/Core/Src/tim.c)。 |
+| 夹爪舵机控制 | SWC 对应 SBUS CH7：前推顺时针、后推逆时针、中位停止；PA8 / TIM1_CH1 输出 50 Hz PWM，停止脉宽 1500 us，目标速度指令 100%。见 [control.c](robocon/work/Core/Src/control.c)、[servo.c](robocon/work/Core/Src/servo.c) 和 [servo.h](robocon/work/Core/Inc/servo.h)。 |
+| 失联与异常保护 | 超过 50 ms 无有效帧，或 SBUS 报告帧丢失/failsafe 时，底盘和舵机同时停止并退出解锁；恢复后需 CH1/CH3/CH4 连续 3 帧回中才重新允许驱动。见 [control.c](robocon/work/Core/Src/control.c) 和 [sbus.c](robocon/work/Core/Src/sbus.c)。 |
+| 工程与文档 | 旧 `xinban/` PS2 工程已从工作区移除，Git 历史保留；正式固件只保留 `robocon/work/` 的 FS-ST16 方案。 |
 
-## 开发中
+## 验证状态
 
-- 待确认。现有资料未给出正在开发的功能和负责人。
-
-## 待开发
-
-- 故障原因提示。原始需求要求提示异常原因，当前控制路径处理异常停车，未见面向操作者的故障提示。提示方式及优先级待确认。
-- 编码器反馈和 PID 闭环属于当前版本范围之外，后续是否纳入待确认。
-
-## 待验证
-
-| 项目 | 验证内容 |
+| 项目 | 当前记录 |
 | --- | --- |
-| ST-Link / SWD | 历史日志记录 Keil 曾显示 `No target connected`。当前目标板的烧录过程、使用的固件版本及结果待补录。 |
-| 四轮方向与组合控制 | 核对 A/B/C/D 轮位、单轮正转、各向平移、自转、叠加及摇杆方向。 |
-| 无线失联与恢复 | 测试手柄关机或失联时接收器返回帧、底盘停车及重连恢复行为。 |
-| 看门狗复位与回中恢复 | 验证复位后输出状态、有效回中前的限制和回中后的恢复。 |
+| Keil 构建 | 2026-12-14 的 SBUS 底盘与 SWC 控制版本有全量构建记录：0 错误、79 警告，Code=14,186 B、RO-data=422 B、RW-data=16 B、ZI-data=2,264 B。随后将 `SERVO_TARGET_SPEED_PERCENT` 改为 100% 的当前提交尚无重新编译记录，**待验证**。 |
+| FS-ST16 底盘与舵机实车测试 | 历史记录称用户在 2026-12-14 报告本轮测试通过；具体测试用例和失联/failsafe 专项覆盖范围未提供，**待确认**。 |
+| 100% 舵机速度指令 | 改为最大脉宽指令后未重新编译、烧录或实车测试，实际转速与方向**待验证**。 |
+| 横移与组合方向 | 2026-12-14 修正车轮轮位映射后，纯前后和原地转向据反馈正常；修正后的横移及组合方向**待实车复测**。 |
+| 失联、恢复与回中解锁 | 需要在架空状态验证接收机断电/失联、failsafe、50 ms 超时、重新上电后连续 3 帧回中恢复，以及同时停止底盘和舵机。 |
+| 舵机机械与供电 | PA8 的 50 Hz 输出、500/1500/2500 us 脉宽、实物旋转方向和外部 5 V 共地供电**待实物核对**。 |
+
+## 待开发与待确认
+
+- 步进电机接口（PA1 / TIM2_CH2 为 STEP，PA15 为 DIR）和 ESP32 预留接口（USART2 PA2/PA3）当前只有 CubeMX 配置，未在底盘控制路径中实现应用逻辑；是否在本版本使用待确认。
+- `robocon/PROJECT_STATUS.md`、`robocon/CHANGELOG.md` 记录了早期 V000～V007 与 PS2 方案的开发过程；当前状态以本页和 `robocon/work/` 源码为准。
+- 本次删除 `xinban/` 并更新文档，不涉及固件源码修改；未执行 Keil 编译、烧录或实车测试。
