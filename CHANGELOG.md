@@ -1,5 +1,11 @@
 # 变更记录
 
+## 2026-12-17 新增 SWB 传送带舵机控制
+
+- 使用 FS-ST16 SBUS CH6（SWB）控制 PA9 / TIM1_CH2 的 360° 连续旋转舵机：上推顺时针前送，下推逆时针回送，中位和无效/失联状态停止；保留 CH7 对 PA8 旋转底座舵机的控制。
+- 在 TIM1 增加 CH2 的 50 Hz PWM；USART1 改为仅接收，停用未使用的 PA9 TX，避免与传送带 PWM 复用冲突；同步更新 CubeMX 配置和接线/协议文档。
+- 代码与静态配置已更新；Keil 构建、实车方向、1500 us 中位停止和 5 V 供电/共地仍待验证。
+
 ## 2026-12-17 合并 FS-ST16 夹爪舵机控制
 
 - 从 `所有分支/servo-jiazhua` 仅迁移夹爪舵机控制：新增 `robocon/work/Core/Src/gripper_servo.c`、`Core/Inc/gripper_servo.h`，PA11 / TIM1_CH4 由 FS-ST16 SBUS CH5（SWA）控制；保留上电 1500 us、833～1500 us 限幅、20 us/30 ms 开合速度和异常时保持当前脉宽的原行为。
