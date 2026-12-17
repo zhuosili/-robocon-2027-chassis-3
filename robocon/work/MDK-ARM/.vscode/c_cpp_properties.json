@@ -3,18 +3,18 @@
         {
             "name": "diandiandian",
             "includePath": [
-                "d:\\d\\work\\GitHub\\-robocon-2027-chassis-3\\robocon\\work\\Core\\Inc",
-                "d:\\d\\work\\GitHub\\-robocon-2027-chassis-3\\robocon\\work\\Drivers\\STM32F1xx_HAL_Driver\\Inc",
-                "d:\\d\\work\\GitHub\\-robocon-2027-chassis-3\\robocon\\work\\Drivers\\STM32F1xx_HAL_Driver\\Inc\\Legacy",
-                "d:\\d\\work\\GitHub\\-robocon-2027-chassis-3\\robocon\\work\\Drivers\\CMSIS\\Device\\ST\\STM32F1xx\\Include",
-                "d:\\d\\work\\GitHub\\-robocon-2027-chassis-3\\robocon\\work\\Drivers\\CMSIS\\Include",
+                "c:\\Users\\ABC20\\Desktop\\robocon-2027-chassis-3-branch-1\\robocon\\work\\Core\\Inc",
+                "c:\\Users\\ABC20\\Desktop\\robocon-2027-chassis-3-branch-1\\robocon\\work\\Drivers\\STM32F1xx_HAL_Driver\\Inc",
+                "c:\\Users\\ABC20\\Desktop\\robocon-2027-chassis-3-branch-1\\robocon\\work\\Drivers\\STM32F1xx_HAL_Driver\\Inc\\Legacy",
+                "c:\\Users\\ABC20\\Desktop\\robocon-2027-chassis-3-branch-1\\robocon\\work\\Drivers\\CMSIS\\Device\\ST\\STM32F1xx\\Include",
+                "c:\\Users\\ABC20\\Desktop\\robocon-2027-chassis-3-branch-1\\robocon\\work\\Drivers\\CMSIS\\Include",
                 "D:\\software\\keli\\ARM\\ARMCLANG\\include",
                 "D:\\software\\keli\\ARM\\ARMCLANG\\include\\arm_linux",
                 "D:\\software\\keli\\ARM\\ARMCLANG\\include\\arm_linux_compat",
                 "D:\\software\\keli\\ARM\\ARMCLANG\\include\\libcxx",
-                "d:\\d\\work\\GitHub\\-robocon-2027-chassis-3\\robocon\\work\\MDK-ARM",
-                "d:\\d\\work\\GitHub\\-robocon-2027-chassis-3\\robocon\\work\\Core\\Src",
-                "d:\\d\\work\\GitHub\\-robocon-2027-chassis-3\\robocon\\work\\Drivers\\STM32F1xx_HAL_Driver\\Src"
+                "c:\\Users\\ABC20\\Desktop\\robocon-2027-chassis-3-branch-1\\robocon\\work\\MDK-ARM",
+                "c:\\Users\\ABC20\\Desktop\\robocon-2027-chassis-3-branch-1\\robocon\\work\\Core\\Src",
+                "c:\\Users\\ABC20\\Desktop\\robocon-2027-chassis-3-branch-1\\robocon\\work\\Drivers\\STM32F1xx_HAL_Driver\\Src"
             ],
             "defines": [
                 "USE_HAL_DRIVER",

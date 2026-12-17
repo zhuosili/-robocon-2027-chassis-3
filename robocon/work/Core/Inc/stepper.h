@@ -8,9 +8,9 @@
 #define STEPPER_SBUS_DEADBAND 80U
 #define STEPPER_SBUS_MAX_TRAVEL 820U
 
-/* 全步时 80 pulse/s 约 1.6 mm/s，600 pulse/s 约 12 mm/s。 */
+/* 全步时 80 pulse/s 约 1.6 mm/s，1200 pulse/s 约 24 mm/s。 */
 #define STEPPER_MIN_SPEED_SPS 80U
-#define STEPPER_MAX_SPEED_SPS 600U
+#define STEPPER_MAX_SPEED_SPS 1200U
 #define STEPPER_ACCELERATION_SPS_PER_SEC 2000U
 
 /* 方向写入后至少等待的毫秒数，保证 DRV8825 的 DIR 建立时间。 */
