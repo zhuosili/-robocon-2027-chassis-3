@@ -31,6 +31,7 @@
 #include "servo.h"
 #include "gripper_servo.h"
 #include "stepper.h"
+#include "Chassis_Command.h"
 
 /* USER CODE END Includes */
 
@@ -115,6 +116,7 @@ int main(void)
   Stepper_Init(HAL_GetTick());
   stepper_initialized = 1U;
   Control_Init();
+  END_ChassisCommand_Init(&huart2);
   SBUS_Init();
 /* USER CODE END 2 */
 
@@ -130,6 +132,11 @@ int main(void)
     Control_Update(now, &receiver);
     Gripper_Task(now, &receiver);
     Stepper_Update(now);
+    if (Control_TakeKey2())
+    {
+      END_ChassisCommand_SendTp();
+    }
+    END_ChassisCommand_Poll();
   }
   /* USER CODE END 3 */
 }

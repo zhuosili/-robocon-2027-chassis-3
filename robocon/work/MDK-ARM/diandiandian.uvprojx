@@ -445,6 +445,11 @@
               <FilePath>../Core/Src/control.c</FilePath>
             </File>
             <File>
+              <FileName>Chassis_Command.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Core/Src/Chassis_Command.c</FilePath>
+            </File>
+            <File>
               <FileName>chassis.c</FileName>
               <FileType>1</FileType>
               <FilePath>../Core/Src/chassis.c</FilePath>

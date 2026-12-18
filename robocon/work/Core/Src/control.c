@@ -15,10 +15,24 @@
 #define CONTROL_CONVEYOR_REVERSE_MAX    ((CONTROL_SBUS_MIN + CONTROL_SBUS_CENTER) / 2U)
 #define CONTROL_CONVEYOR_FORWARD_MIN    ((CONTROL_SBUS_CENTER + CONTROL_SBUS_MAX) / 2U)
 #define CONTROL_STEPPER_SBUS_CHANNEL    2U
+#define CONTROL_MODE_SBUS_CHANNEL       10U  /* SWF: low = remote, high = ESP32. */
+#define CONTROL_KEY2_SBUS_CHANNEL       12U
+#define CONTROL_KEY2_PRESSED            1024U
+#define CONTROL_MODE_CONFIRM_FRAMES     3U
 #define CONTROL_DEADZONE        0.10f /* Fraction of one-sided stick travel. */
 #define CONTROL_TIMEOUT_MS      50U
 #define CONTROL_SBUS_MAX_DUTY_PERCENT 40U
 
+typedef struct
+{
+  bool esp32;
+  bool candidate;
+  uint8_t frames;
+  bool key2_down;
+  bool key2_event;
+} Control_ModeState;
+
+static Control_ModeState control_mode;
 static uint32_t last_frame_sequence;
 
 static float Control_NormalizeAxis(uint16_t channel)
@@ -56,7 +70,54 @@ static int16_t Control_ReadAxis(uint16_t channel)
 
 void Control_Init(void)
 {
+  control_mode = (Control_ModeState){.esp32 = false, .candidate = false, .frames = 0U,
+                                     .key2_down = false, .key2_event = false};
   last_frame_sequence = 0U;
+}
+
+bool Control_IsEsp32Mode(void)
+{
+  return control_mode.esp32;
+}
+
+bool Control_TakeKey2(void)
+{
+  const bool event = control_mode.key2_event;
+  control_mode.key2_event = false;
+  return event;
+}
+
+/* SWF（CH10）连续 3 帧确认后切换遥控/ESP32 模式；KEY2（CH12）仅在 ESP32 模式产生事件。 */
+static void Control_UpdateMode(uint32_t now, const SBUS_State *receiver)
+{
+  const bool want_esp32 = receiver->channels[CONTROL_MODE_SBUS_CHANNEL - 1U] >
+                          CONTROL_SBUS_CENTER;
+  if (want_esp32 == control_mode.candidate)
+  {
+    if (control_mode.frames < CONTROL_MODE_CONFIRM_FRAMES)
+    {
+      ++control_mode.frames;
+    }
+  }
+  else
+  {
+    control_mode.candidate = want_esp32;
+    control_mode.frames = 1U;
+  }
+  if ((control_mode.frames >= CONTROL_MODE_CONFIRM_FRAMES) &&
+      (want_esp32 != control_mode.esp32))
+  {
+    control_mode.esp32 = want_esp32;
+    Chassis_Stop(now);
+  }
+
+  const bool key2_down = receiver->channels[CONTROL_KEY2_SBUS_CHANNEL - 1U] >
+                         CONTROL_KEY2_PRESSED;
+  if (key2_down && !control_mode.key2_down && control_mode.esp32)
+  {
+    control_mode.key2_event = true;
+  }
+  control_mode.key2_down = key2_down;
 }
 
 void Control_Update(uint32_t now, const SBUS_State *receiver)
@@ -69,8 +130,28 @@ void Control_Update(uint32_t now, const SBUS_State *receiver)
   {
     Servo_Stop();
     ConveyorServo_Stop();
-    Chassis_Stop(now);
+    /* ESP32 模式下底盘由 Chassis_Command 控制，失联时不在此抢占。 */
+    if (!control_mode.esp32)
+    {
+      Chassis_Stop(now);
+    }
     /* 无效帧或失控时目标回中，由 Stepper_Update 平滑减速停车。 */
+    Stepper_SetSbusChannel(STEPPER_SBUS_CENTER);
+    return;
+  }
+
+  const bool new_frame = receiver->frame_sequence != last_frame_sequence;
+  if (new_frame)
+  {
+    last_frame_sequence = receiver->frame_sequence;
+    Control_UpdateMode(now, receiver);
+  }
+
+  /* ESP32 模式下忽略遥控摇杆和开关，底盘由 Chassis_Command 控制。 */
+  if (control_mode.esp32)
+  {
+    Servo_Stop();
+    ConveyorServo_Stop();
     Stepper_SetSbusChannel(STEPPER_SBUS_CENTER);
     return;
   }
@@ -106,12 +187,6 @@ void Control_Update(uint32_t now, const SBUS_State *receiver)
   else
   {
     ConveyorServo_Stop();
-  }
-
-  const bool new_frame = receiver->frame_sequence != last_frame_sequence;
-  if (new_frame)
-  {
-    last_frame_sequence = receiver->frame_sequence;
   }
 
   if (!new_frame)
