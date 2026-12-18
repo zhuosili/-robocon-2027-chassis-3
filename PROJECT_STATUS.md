@@ -13,7 +13,7 @@
 | 传送带舵机控制 | SWB（SBUS CH6）控制 PA9 / TIM1_CH2 的 360° 连续旋转舵机：上推顺时针前送、下推逆时针回送、中位停止；无有效 SBUS 帧、帧丢失或 failsafe 时输出 1500 us 停止脉宽。代码已写入，Keil 编译和实车方向/中位校准待验证。 |
 | 夹爪舵机控制 | SWA（SBUS CH5）控制 PA11 / TIM1_CH4 位置舵机：CH5 低于 1024 张开、高于 1024 闭合、等于 1024 保持；上电 1500 us（约 90° 张开端），限制 833～1500 us（约 30°～90°），开合速度 20 us/30 ms，异常时保持当前脉宽。见 [gripper_servo.c](robocon/work/Core/Src/gripper_servo.c)、[gripper_servo.h](robocon/work/Core/Inc/gripper_servo.h) 和 [main.c](robocon/work/Core/Src/main.c)。 |
 | 步进升降控制 | CH2（右摇杆上下）经 `Stepper_SetSbusChannel()` 控制 DRV8825 丝杆步进：PA1 / TIM2_CH2 输出 STEP，PA15 输出 DIR；全步参数为 80～1200 pulse/s、加速度 2000 pulse/s²、DIR 建立时间 1 ms，`STEPPER_DIR_INVERT = 0`。S.BUS 有效且未失控时直接响应 CH2，不等待底盘三帧回中解锁；见 [stepper.c](robocon/work/Core/Src/stepper.c)、[stepper.h](robocon/work/Core/Inc/stepper.h)、[control.c](robocon/work/Core/Src/control.c)、[main.c](robocon/work/Core/Src/main.c) 和 [tim.c](robocon/work/Core/Src/tim.c)。 |
-| 失联与异常保护 | 超过 50 ms 无有效帧，或 SBUS 报告帧丢失/failsafe 时，底盘停止、旋转底座舵机回停止脉宽并退出解锁，步进目标速度置中并由 `Stepper_Update()` 平滑减速；夹爪在无有效帧、丢帧、failsafe 或超过 80 ms 时保持当前脉宽。恢复后底盘需 CH1/CH3/CH4 连续 3 帧回中才重新允许驱动，步进在有效帧恢复后直接跟随 CH2。见 [control.c](robocon/work/Core/Src/control.c)、[gripper_servo.c](robocon/work/Core/Src/gripper_servo.c) 和 [sbus.c](robocon/work/Core/Src/sbus.c)。 |
+| 失联与异常保护 | 超过 50 ms 无有效帧，或 SBUS 报告帧丢失/failsafe 时，底盘停止、旋转底座舵机回停止脉宽，步进目标速度置中并由 `Stepper_Update()` 平滑减速；夹爪在无有效帧、丢帧、failsafe 或超过 80 ms 时保持当前脉宽。有效帧恢复后底盘、步进、传送带直接跟随各自通道。见 [control.c](robocon/work/Core/Src/control.c)、[gripper_servo.c](robocon/work/Core/Src/gripper_servo.c) 和 [sbus.c](robocon/work/Core/Src/sbus.c)。 |
 | 工程与文档 | 旧 `xinban/` PS2 工程已从工作区移除，Git 历史保留；正式固件只保留 `robocon/work/` 的 FS-ST16 方案。 |
 
 ## 验证状态
@@ -25,7 +25,7 @@
 | FS-ST16 底盘与舵机实车测试 | 历史记录称用户在 2026-12-14 报告本轮测试通过；具体测试用例和失联/failsafe 专项覆盖范围未提供，**待确认**。 |
 | 100% 舵机速度指令 | 已随当前版本重新编译；实际转速与方向**待实车验证**。 |
 | 横移与组合方向 | 2026-12-14 修正车轮轮位映射后，纯前后和原地转向据反馈正常；修正后的横移及组合方向**待实车复测**。 |
-| 失联、恢复与回中解锁 | 需要在架空状态验证接收机断电/失联、failsafe、50 ms 超时、重新上电后连续 3 帧回中恢复，以及同时停止底盘/旋转底座舵机和步进；夹爪应保持当前脉宽，失联恢复后从正常步长继续。 |
+| 失联与恢复 | 需要在架空状态验证接收机断电/失联、failsafe、50 ms 超时、有效帧恢复后直接跟随，以及同时停止底盘/旋转底座舵机和步进；夹爪应保持当前脉宽，失联恢复后从正常步长继续。 |
 | 旋转底座舵机机械与供电 | PA8 的 50 Hz 输出、500/1500/2500 us 脉宽、实物旋转方向和外部 5 V 共地供电**待实物核对**。 |
 | 夹爪舵机机械与供电 | PA11 的 50 Hz 输出、833/1500 us 端点、约 30°～90° 角度、开合方向、20 us/30 ms 速度、失联保持及外部 5 V 共地供电**待实物验证**。 |
 | 步进升降实车测试 | 需在架空或卸荷状态验证 CH2 上推/下拉方向、80～1200 pulse/s 速度、失联/failsafe 停车、DRV8825 细分、限流和温升；**待实车验证**。 |
