@@ -1,5 +1,16 @@
 # 变更记录
 
+## 2026-12-19 新增 ESP32 视觉模式
+
+- 新增 `Core/Src/Chassis_Command.c`、`Core/Inc/Chassis_Command.h`（来自 `mingjie-ui/Robot_Vision_Redo` 的 `STM32/END`），通过 USART2（PA2/PA3，115200 8N1）与 ESP32 通信：每 250 ms 发送心跳 `hi`，接收 `L/R/F` 行指令（原地左转/原地右转/前进，固定 40% 占空比，300 ms 超时停车），KEY2 触发发送 `tp`。
+- `control.c` 增加模式切换：SWF（CH10）低位为遥控模式，高位为 ESP32 模式（连续 3 帧确认，切换时底盘停车）；CH12 大于 1024 时在 ESP32 模式下产生 KEY2 事件。ESP32 模式下忽略全部遥控输入，底座舵机、传送带和步进停止，夹爪保持当前位置，底盘由 `Chassis_Command` 控制。
+- 底盘、电机、舵机、SBUS 等代码仍以本分支为准，未迁移视觉仓库的旧底盘代码；Keil 构建 0 错误，上板与联调**待验证**。
+- Keil 构建日志不入库，输出的 HEX 位于 `robocon/work/MDK-ARM/diandiandian/diandiandian.hex`。
+
+## 2026-12-18 遥控参数调整
+
+- 底盘改为 10% 死区、固定 40% 占空比，并取消三帧回中解锁；步进改为定速 2000 pulse/s、加速度 4000 pulse/s²。传送带舵机实车仍不转，**待排查**。
+
 ## 2026-12-17 新增 SWB 传送带舵机控制
 
 - 使用 FS-ST16 SBUS CH6（SWB）控制 PA9 / TIM1_CH2 的 360° 连续旋转舵机：上推顺时针前送，下推逆时针回送，中位和无效/失联状态停止；保留 CH7 对 PA8 旋转底座舵机的控制。

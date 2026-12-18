@@ -14,6 +14,7 @@
 | 夹爪舵机控制 | SWA（SBUS CH5）控制 PA11 / TIM1_CH4 位置舵机：CH5 低于 1024 张开、高于 1024 闭合、等于 1024 保持；上电 1500 us（约 90° 张开端），限制 833～1500 us（约 30°～90°），开合速度 20 us/30 ms，异常时保持当前脉宽。见 [gripper_servo.c](robocon/work/Core/Src/gripper_servo.c)、[gripper_servo.h](robocon/work/Core/Inc/gripper_servo.h) 和 [main.c](robocon/work/Core/Src/main.c)。 |
 | 步进升降控制 | CH2（右摇杆上下）经 `Stepper_SetSbusChannel()` 控制 DRV8825 丝杆步进：PA1 / TIM2_CH2 输出 STEP，PA15 输出 DIR；全步参数为定速 2000 pulse/s（推出死区即固定速度）、加速度 4000 pulse/s²、DIR 建立时间 1 ms，`STEPPER_DIR_INVERT = 0`。S.BUS 有效且未失控时直接响应 CH2，不等待底盘三帧回中解锁；见 [stepper.c](robocon/work/Core/Src/stepper.c)、[stepper.h](robocon/work/Core/Inc/stepper.h)、[control.c](robocon/work/Core/Src/control.c)、[main.c](robocon/work/Core/Src/main.c) 和 [tim.c](robocon/work/Core/Src/tim.c)。 |
 | 失联与异常保护 | 超过 50 ms 无有效帧，或 SBUS 报告帧丢失/failsafe 时，底盘停止、旋转底座舵机回停止脉宽，步进目标速度置中并由 `Stepper_Update()` 平滑减速；夹爪在无有效帧、丢帧、failsafe 或超过 80 ms 时保持当前脉宽。有效帧恢复后底盘、步进、传送带直接跟随各自通道。见 [control.c](robocon/work/Core/Src/control.c)、[gripper_servo.c](robocon/work/Core/Src/gripper_servo.c) 和 [sbus.c](robocon/work/Core/Src/sbus.c)。 |
+| ESP32 视觉模式 | SWF（CH10）高位进入 ESP32 模式（连续 3 帧确认），此时遥控输入被忽略，底盘仅响应 USART2（PA2/PA3，115200 8N1）收到的 `L/R/F` 行指令（固定 40%，300 ms 超时）；每 250 ms 发送心跳 `hi`，CH12 大于 1024 时发送 `tp` 并暂停心跳直至收到 `OK`。见 [Chassis_Command.c](robocon/work/Core/Src/Chassis_Command.c)、[control.c](robocon/work/Core/Src/control.c) 和 [main.c](robocon/work/Core/Src/main.c)。Keil 构建通过，上板**待验证**。 |
 | 工程与文档 | 旧 `xinban/` PS2 工程已从工作区移除，Git 历史保留；正式固件只保留 `robocon/work/` 的 FS-ST16 方案。 |
 
 ## 验证状态
@@ -32,5 +33,6 @@
 
 ## 待开发与待确认
 
-- ESP32 预留接口（USART2 PA2/PA3）当前仍只有 CubeMX 配置，业务协议和逻辑待确认。
+- ESP32 视觉模式已接入（见上表），实车联调待验证；`Chassis_Command_Poll()` 每次主循环最多阻塞 1 ms，ESP32 高速连发指令时 USART2 轮询接收存在丢字节风险，待实测。
+- 传送带舵机（PA9）实车仍不转，原因待排查。
 - 本次合并来自 `所有分支/servo-jiazhua` 的 FS-ST16 夹爪代码，复用当前 `sbus.c`，未引入 PS2 或旧 `fsst16_sbus`；已完成 Keil 编译，未进行烧录或实车测试。
