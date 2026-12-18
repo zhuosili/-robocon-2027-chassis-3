@@ -87,23 +87,16 @@ void Stepper_Init(uint32_t now)
 void Stepper_SetSbusChannel(uint16_t channel_value)
 {
   const int32_t offset = (int32_t)channel_value - (int32_t)STEPPER_SBUS_CENTER;
-  uint32_t magnitude = (uint32_t)(offset < 0 ? -offset : offset);
+  const uint32_t magnitude = (uint32_t)(offset < 0 ? -offset : offset);
   if (magnitude <= STEPPER_SBUS_DEADBAND)
   {
     target_speed_sps = 0;
     return;
   }
 
-  if (magnitude > STEPPER_SBUS_MAX_TRAVEL)
-  {
-    magnitude = STEPPER_SBUS_MAX_TRAVEL;
-  }
-  const uint32_t travel = magnitude - STEPPER_SBUS_DEADBAND;
-  const uint32_t usable_travel = STEPPER_SBUS_MAX_TRAVEL - STEPPER_SBUS_DEADBAND;
-  const uint32_t speed_range = STEPPER_MAX_SPEED_SPS - STEPPER_MIN_SPEED_SPS;
-  const uint32_t speed = STEPPER_MIN_SPEED_SPS +
-      (travel * speed_range) / usable_travel;
-  target_speed_sps = offset > 0 ? (int32_t)speed : -(int32_t)speed;
+  /* 推出死区即按最大速度定速运行，不随推杆幅度变化。 */
+  target_speed_sps = offset > 0 ? (int32_t)STEPPER_MAX_SPEED_SPS :
+                                  -(int32_t)STEPPER_MAX_SPEED_SPS;
 }
 
 void Stepper_Stop(void)

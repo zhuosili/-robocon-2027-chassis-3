@@ -6,12 +6,11 @@
 /* 可调参数：按 FS-ST16 S.BUS 11 位通道和 DRV8825 全步（200 步/圈、导程 4 mm）设置。 */
 #define STEPPER_SBUS_CENTER 992U
 #define STEPPER_SBUS_DEADBAND 80U
-#define STEPPER_SBUS_MAX_TRAVEL 820U
 
-/* 全步时 80 pulse/s 约 1.6 mm/s，1200 pulse/s 约 24 mm/s。 */
+/* 全步时 80 pulse/s 约 1.6 mm/s，2000 pulse/s 约 40 mm/s。 */
 #define STEPPER_MIN_SPEED_SPS 80U
-#define STEPPER_MAX_SPEED_SPS 1200U
-#define STEPPER_ACCELERATION_SPS_PER_SEC 2000U
+#define STEPPER_MAX_SPEED_SPS 2000U
+#define STEPPER_ACCELERATION_SPS_PER_SEC 4000U
 
 /* 方向写入后至少等待的毫秒数，保证 DRV8825 的 DIR 建立时间。 */
 #define STEPPER_DIR_SETTLE_MS 1U
