@@ -1,5 +1,27 @@
 # 变更记录
 
+## 2026-12-20 提高遥控模式底盘输出至 60%
+
+- 应用户要求将 SBUS 遥控模式下底盘 PWM 限幅由 50% 调整为 60%；ESP32 视觉模式仍保持 40%。失联停车及四轮混控逻辑不变。
+- Keil 隔离完整构建：0 错误、87 警告，Code=14,838 B、RO-data=426 B、RW-data=16 B、ZI-data=2,272 B，Flash=15,280 B、RAM=2,288 B。HEX：`robocon/work/MDK-ARM/diandiandian/diandiandian-branch2-remote60-20261220.hex`；原有 HEX 未覆盖。遥控模式下 60% 输出及方向**待实车验证**。
+
+## 2026-12-20 提高遥控模式底盘输出
+
+- 应用户要求将 SBUS 遥控模式下底盘 PWM 限幅由 40% 调整为 50%；ESP32 视觉模式仍保持 40%。失联停车及四轮混控逻辑不变。
+- Keil 隔离完整构建：0 错误、87 警告，Code=14,838 B、RO-data=426 B、RW-data=16 B、ZI-data=2,272 B，Flash=15,280 B、RAM=2,288 B。HEX 已复制到正式工程输出目录：`robocon/work/MDK-ARM/diandiandian/diandiandian-branch2-remote50-20261220.hex`；原有 HEX 未覆盖。遥控模式下 50% 输出及方向**待实车验证**。
+
+## 2026-12-20 降低步进目标速度
+
+- 用户反馈 3000 pulse/s 版本出现丢步，将步进目标速度降至 2500 pulse/s；右摇杆死区、加速度和失联平滑减速停车保持不变。
+- Keil 隔离完整构建：0 错误、87 警告，Code=14838 B、RO-data=426 B、RW-data=16 B、ZI-data=2272 B，Flash=15280 B、RAM=2288 B；新 HEX：`D:\gityi03\-robocon-2027-chassis-3\robocon\work\MDK-ARM\diandiandian\diandiandian-branch2-right-stick30-stepper2500-20261220.hex`，已有 HEX 未覆盖。
+- 模拟外设测试通过：两轴死区边界、步进方向和 2500 pulse/s 目标频率、failsafe/超时减速停车及恢复。新速度下的丢步和停车表现待实车验证。
+
+## 2026-12-20 调整右摇杆死区和步进速度
+
+- CH1 舵机死区调整为单侧行程的 30%；CH2 步进死区调整为中位 ±246（约 30%），目标速度由 2000 提高到 3000 pulse/s。加速度保持 4000 pulse/s²，失联时仍平滑减速停车。
+- Keil 隔离完整构建：0 错误、87 警告，Code=14838 B、RO-data=426 B、RW-data=16 B、ZI-data=2272 B，Flash=15280 B、RAM=2288 B；HEX：`C:\Users\ASUS\.copilot\session-state\7b4e688f-1741-467d-beef-e814374f2a81\files\right-stick-30-stepper-3000\MDK-ARM\diandiandian\diandiandian.hex`，工作区已有 HEX 未覆盖。
+- 使用真实控制和步进代码的模拟外设测试通过：两轴死区边界、步进方向和目标频率、failsafe/超时减速停车及恢复。新参数的实物运行、温升和停车表现待验证。
+
 ## 2026-12-20 右摇杆控制旋转底座舵机
 
 - 将 PA8 旋转底座舵机输入由 SWC（CH7）改为右摇杆左右（CH1）：左推沿用原 SWC 上推的顺时针输出，右推沿用原下推的逆时针输出；10% 死区内停止。保留失联、丢帧和视觉模式停止保护。

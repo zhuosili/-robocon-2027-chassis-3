@@ -9,7 +9,7 @@
 #define CONTROL_SBUS_CENTER     992U
 #define CONTROL_SBUS_MAX        1811U
 #define CONTROL_SERVO_SBUS_CHANNEL       1U
-#define CONTROL_SERVO_DEADZONE          0.10f
+#define CONTROL_SERVO_DEADZONE          0.30f
 #define CONTROL_CONVEYOR_SBUS_CHANNEL    6U
 #define CONTROL_CONVEYOR_REVERSE_MAX    ((CONTROL_SBUS_MIN + CONTROL_SBUS_CENTER) / 2U)
 #define CONTROL_CONVEYOR_FORWARD_MIN    ((CONTROL_SBUS_CENTER + CONTROL_SBUS_MAX) / 2U)
@@ -21,7 +21,7 @@
 #define CONTROL_FORWARD_DEADZONE 0.10f
 #define CONTROL_TURN_DEADZONE    0.20f /* 加大 CH4 死区，减少误触发转向。 */
 #define CONTROL_TIMEOUT_MS      50U
-#define CONTROL_SBUS_MAX_DUTY_PERCENT 40U
+#define CONTROL_SBUS_MAX_DUTY_PERCENT 60U
 
 typedef struct
 {
@@ -159,7 +159,7 @@ void Control_Update(uint32_t now, const SBUS_State *receiver)
   /* CH2 右摇杆上下直接控制步进升降，不等待底盘回中解锁。 */
   Stepper_SetSbusChannel(receiver->channels[CONTROL_STEPPER_SBUS_CHANNEL - 1U]);
 
-  /* CH1 左推沿用原 SWC 上推的顺时针输出，右推逆时针，10% 死区内停止。 */
+  /* CH1 左推沿用原 SWC 上推的顺时针输出，右推逆时针，30% 死区内停止。 */
   const int16_t servo_axis = Control_ReadAxis(receiver->channels[CONTROL_SERVO_SBUS_CHANNEL - 1U],
                                                CONTROL_SERVO_DEADZONE);
   if (servo_axis < 0)

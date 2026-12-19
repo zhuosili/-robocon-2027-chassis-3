@@ -25,7 +25,7 @@ void Chassis_Drive(int16_t forward, int16_t left, int16_t right_turn,
     }
   }
 
-  /* 四轮用同一个分母缩放，保持混控比例；当前手动模式限幅为 40%。 */
+  /* 四轮用同一个分母缩放，保持混控比例；当前手动模式限幅为 60%。 */
   const int32_t duty_limit = max_duty_percent > 100U ? 100 : max_duty_percent;
   for (uint32_t i = 0U; i < MOTOR_COUNT; ++i)
   {
