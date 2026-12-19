@@ -109,7 +109,6 @@ int main(void)
   /* USER CODE BEGIN 2 */
   Motor_Init();
   Servo_Init();
-  ConveyorServo_Init();
   Gripper_Init();
   Stepper_Init(HAL_GetTick());
   stepper_initialized = 1U;

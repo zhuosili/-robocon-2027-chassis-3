@@ -1,5 +1,17 @@
 # 变更记录
 
+## 2026-12-19 分支 3 使用 VRA 控制 PA8
+
+- 按用户确认改为 CH11（VRA）控制 PA8：中点两侧 10% 死区内输出 1500 us，右转超出死区输出 2500 us，左转超出死区输出 500 us；死区外为固定 100% 速度指令，失联和视觉模式仍输出停止脉宽。PA9 输出保持移除。
+- Keil 隔离完整构建：0 错误、87 警告，Code=14662 B、RO-data=426 B、RW-data=16 B、ZI-data=2272 B，Flash=15104 B、RAM=2288 B；新 HEX：`C:\Users\ASUS\.copilot\session-state\b8271aa8-e678-4d97-80b6-52eb90b6e9f1\files\branch3-vra\MDK-ARM\diandiandian\diandiandian.hex`。工作区已有 HEX 未覆盖。
+- 用桩接口运行实际控制和舵机源码的软件测试，覆盖 10% 死区边界、固定速度、CH6/CH7 不影响、帧丢失/failsafe、50 ms 超时、恢复和视觉模式停车；PA8 波形、实际方向及失联停车待实物验证。用户反馈此前 SWB 版烧录并校验后仍由 SWC 控制，原因待确认。
+
+## 2026-12-19 分支 3 使用 SWB 控制 PA8
+
+- 移除 PA9 / TIM1_CH2 舵机接口、初始化、GPIO/定时器及 `.ioc` 配置；PA8 / TIM1_CH1 改由 SWB（CH6）控制，上推 2500 us、下推 500 us、中位 1500 us，SWC（CH7）不再控制舵机。保留失联和视觉模式停止脉宽，其他通道不变。
+- Keil 隔离完整构建：0 错误、87 警告，Code=14598 B、RO-data=426 B、RW-data=16 B、ZI-data=2272 B，Flash=15040 B、RAM=2288 B；新 HEX：`C:\Users\ASUS\.copilot\session-state\b8271aa8-e678-4d97-80b6-52eb90b6e9f1\files\branch3-swb\MDK-ARM\diandiandian\diandiandian.hex`。工作区已有 HEX 未覆盖。
+- 用桩接口运行实际控制和舵机源码的软件测试，覆盖 SWB 阈值、CH7 不影响、帧丢失/failsafe、50 ms 超时、恢复和视觉模式停车；PA8 波形、实际方向及失联停车待实物验证。
+
 ## 2026-12-19 传送带输出改回 PA9
 
 - 按用户要求改回 PA9/TIM1_CH2 普通 PWM，取消 PB14 互补输出配置。传送带与 PA8 底座舵机继续共用脉宽计算；SWB、失联及视觉模式停止逻辑不变。
