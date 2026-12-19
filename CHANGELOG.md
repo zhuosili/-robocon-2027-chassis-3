@@ -1,5 +1,11 @@
 # 变更记录
 
+## 2026-12-20 右摇杆控制旋转底座舵机
+
+- 将 PA8 旋转底座舵机输入由 SWC（CH7）改为右摇杆左右（CH1）：左推沿用原 SWC 上推的顺时针输出，右推沿用原下推的逆时针输出；10% 死区内停止。保留失联、丢帧和视觉模式停止保护。
+- Keil 隔离完整构建：0 错误、87 警告，Code=14838 B、RO-data=426 B、RW-data=16 B、ZI-data=2272 B，Flash=15280 B、RAM=2288 B；新 HEX：`C:\Users\ASUS\.copilot\session-state\7b4e688f-1741-467d-beef-e814374f2a81\files\ch1-servo-build\MDK-ARM\diandiandian\diandiandian.hex`，工作区已有 HEX 未覆盖。
+- 使用模拟输出的主机测试验证 CH1 死区边界、CH7 不再控制舵机、其他控制及失联/视觉模式停止；实物方向、中位停止和失联停车待验证。
+
 ## 2026-12-20 撤销 KEY3/KEY4 底盘横移控制
 
 - 按用户要求移除 KEY3（CH15）和 KEY4（CH14）的底盘横移映射；保留 CH3 前后、CH4 原地转向及其 20% 死区配置。

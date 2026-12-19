@@ -8,9 +8,8 @@
 #define CONTROL_SBUS_MIN        172U
 #define CONTROL_SBUS_CENTER     992U
 #define CONTROL_SBUS_MAX        1811U
-#define CONTROL_SERVO_SBUS_CHANNEL       7U
-#define CONTROL_SERVO_SWC_FORWARD_MAX    ((CONTROL_SBUS_MIN + CONTROL_SBUS_CENTER) / 2U)
-#define CONTROL_SERVO_SWC_BACKWARD_MIN  ((CONTROL_SBUS_CENTER + CONTROL_SBUS_MAX) / 2U)
+#define CONTROL_SERVO_SBUS_CHANNEL       1U
+#define CONTROL_SERVO_DEADZONE          0.10f
 #define CONTROL_CONVEYOR_SBUS_CHANNEL    6U
 #define CONTROL_CONVEYOR_REVERSE_MAX    ((CONTROL_SBUS_MIN + CONTROL_SBUS_CENTER) / 2U)
 #define CONTROL_CONVEYOR_FORWARD_MIN    ((CONTROL_SBUS_CENTER + CONTROL_SBUS_MAX) / 2U)
@@ -160,13 +159,14 @@ void Control_Update(uint32_t now, const SBUS_State *receiver)
   /* CH2 右摇杆上下直接控制步进升降，不等待底盘回中解锁。 */
   Stepper_SetSbusChannel(receiver->channels[CONTROL_STEPPER_SBUS_CHANNEL - 1U]);
 
-  /* SWC（CH7）控制 PA8 旋转底座：前推顺时针、后推逆时针、中间停止。 */
-  const uint16_t swc_channel = receiver->channels[CONTROL_SERVO_SBUS_CHANNEL - 1U];
-  if (swc_channel < CONTROL_SERVO_SWC_FORWARD_MAX)
+  /* CH1 左推沿用原 SWC 上推的顺时针输出，右推逆时针，10% 死区内停止。 */
+  const int16_t servo_axis = Control_ReadAxis(receiver->channels[CONTROL_SERVO_SBUS_CHANNEL - 1U],
+                                               CONTROL_SERVO_DEADZONE);
+  if (servo_axis < 0)
   {
     Servo_SetClockwisePercent(SERVO_TARGET_SPEED_PERCENT);
   }
-  else if (swc_channel > CONTROL_SERVO_SWC_BACKWARD_MIN)
+  else if (servo_axis > 0)
   {
     Servo_SetCounterClockwisePercent(SERVO_TARGET_SPEED_PERCENT);
   }
