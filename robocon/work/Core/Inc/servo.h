@@ -3,7 +3,7 @@
 
 #include "main.h"
 
-/* PA8/CH1 控制旋转底座，PA9/CH2 控制传送带；夹爪舵机见 gripper_servo.h。 */
+/* PA8/CH1 控制旋转底座，PB14/CH2N 控制传送带；夹爪舵机见 gripper_servo.h。 */
 #define SERVO_PWM_PERIOD_US       20000U
 #define SERVO_STOP_PULSE_US        1500U
 #define SERVO_FULL_CW_PULSE_US     2500U

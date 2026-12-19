@@ -1,5 +1,14 @@
 # 变更记录
 
+## 2026-12-19 传送带 PWM 迁移至 PB14
+
+- 根据 PA9 损坏的用户反馈，将传送带从 PA9/TIM1_CH2 迁移至 PB14/TIM1_CH2N；互补输出设为低极性，使高电平脉宽仍为 500/1500/2500 us。SWB 通道映射及失联、视觉模式停止逻辑不变，其他 TIM1 通道及周期不变。
+- 按用户要求删除应用层 `i2c.c`（`i2c.h` 已在工作区删除），移除主程序的 I2C2 初始化及 Keil 工程引用，并手动移除 `.ioc` 中的 I2C2 配置；I2C2 不再初始化，原 I2C2 外设不可使用。HAL 驱动未删除。
+- PB14 实际配置在 `tim.c` 用户代码中；`.ioc` 的 TIM1 引脚仍记录原 PA9，尚未同步，未重新生成 CubeMX 工程。
+- 更正此前视觉模式文档：夹爪仍独立响应有效的 CH5，视觉模式不会使夹爪保持当前位置。
+- 使用当前源码隔离完整构建：0 错误、87 警告，Code=15550 B、RO-data=426 B、RW-data=16 B、ZI-data=2272 B，Flash=15992 B、RAM=2288 B；新 HEX 已复制至 `D:\gityi03\-robocon-2027-chassis-3\robocon\work\MDK-ARM\diandiandian\diandiandian.hex`。PB14 波形、方向、中位、失联及视觉模式停车待实物验证。
+- 用户反馈：临时 SWC 同控诊断版交叉接线后，连接 PA8 的舵机转动，连接 PB14 的舵机不转；原因待排查。诊断版未并入正式源码。
+
 ## 2026-12-19 新增 ESP32 视觉模式
 
 - 新增 `Core/Src/Chassis_Command.c`、`Core/Inc/Chassis_Command.h`（来自 `mingjie-ui/Robot_Vision_Redo` 的 `STM32/END`），通过 USART2（PA2/PA3，115200 8N1）与 ESP32 通信：每 250 ms 发送心跳 `hi`，接收 `L/R/F` 行指令（原地左转/原地右转/前进，固定 40% 占空比，300 ms 超时停车），KEY2 触发发送 `tp`。

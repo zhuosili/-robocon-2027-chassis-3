@@ -44,7 +44,7 @@ void Servo_Init(void)
 void ConveyorServo_Init(void)
 {
   ConveyorServo_Stop();
-  if (HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_2) != HAL_OK)
+  if (HAL_TIMEx_PWMN_Start(&htim1, TIM_CHANNEL_2) != HAL_OK)
   {
     Error_Handler();
   }
