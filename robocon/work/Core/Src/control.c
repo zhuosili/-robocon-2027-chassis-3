@@ -19,7 +19,8 @@
 #define CONTROL_KEY2_SBUS_CHANNEL       12U
 #define CONTROL_KEY2_PRESSED            1024U
 #define CONTROL_MODE_CONFIRM_FRAMES     3U
-#define CONTROL_DEADZONE        0.10f /* Fraction of one-sided stick travel. */
+#define CONTROL_FORWARD_DEADZONE 0.10f
+#define CONTROL_TURN_DEADZONE    0.20f /* 加大 CH4 死区，减少误触发转向。 */
 #define CONTROL_TIMEOUT_MS      50U
 #define CONTROL_SBUS_MAX_DUTY_PERCENT 40U
 
@@ -54,14 +55,14 @@ static float Control_NormalizeAxis(uint16_t channel)
 }
 
 /* Digital axis: outside the deadzone gives full +/-CHASSIS_AXIS_MAX, so wheel speed is fixed. */
-static int16_t Control_ReadAxis(uint16_t channel)
+static int16_t Control_ReadAxis(uint16_t channel, float deadzone)
 {
   const float value = Control_NormalizeAxis(channel);
-  if (value > CONTROL_DEADZONE)
+  if (value > deadzone)
   {
     return CHASSIS_AXIS_MAX;
   }
-  if (value < -CONTROL_DEADZONE)
+  if (value < -deadzone)
   {
     return -CHASSIS_AXIS_MAX;
   }
@@ -194,16 +195,15 @@ void Control_Update(uint32_t now, const SBUS_State *receiver)
     return;
   }
 
-  /* CH3 up is forward; CH4 left is strafe-left; CH1 right is clockwise. */
-  const int16_t forward = Control_ReadAxis(receiver->channels[2]);
-  const int16_t left = -Control_ReadAxis(receiver->channels[3]);
-  const int16_t right_turn = Control_ReadAxis(receiver->channels[0]);
-  if ((forward == 0) && (left == 0) && (right_turn == 0))
+  /* CH3 up is forward; CH4 left/right rotates counterclockwise/clockwise. */
+  const int16_t forward = Control_ReadAxis(receiver->channels[2], CONTROL_FORWARD_DEADZONE);
+  const int16_t right_turn = Control_ReadAxis(receiver->channels[3], CONTROL_TURN_DEADZONE);
+  if ((forward == 0) && (right_turn == 0))
   {
     Chassis_Stop(now);
   }
   else
   {
-    Chassis_Drive(forward, left, right_turn, CONTROL_SBUS_MAX_DUTY_PERCENT, now);
+    Chassis_Drive(forward, 0, right_turn, CONTROL_SBUS_MAX_DUTY_PERCENT, now);
   }
 }

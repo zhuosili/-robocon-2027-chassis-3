@@ -7,7 +7,7 @@
 | 功能 | 现状及证据 |
 | --- | --- |
 | FS-ST16 SBUS 接收 | USART1 PA10 RX，100000 baud、8E2，中断接收 25 字节 SBUS 帧并解析 16 路 11-bit 通道。见 [sbus.c](robocon/work/Core/Src/sbus.c)、[usart.c](robocon/work/Core/Src/usart.c) 和 [stm32f1xx_it.c](robocon/work/Core/Src/stm32f1xx_it.c)。 |
-| 底盘控制与混控 | 左摇杆 CH3/CH4 控制前后与横移，右摇杆横轴 CH1 控制原地转向；10% 死区，归一化范围 172/992/1811，PWM 上限 40%。见 [control.c](robocon/work/Core/Src/control.c) 和 [chassis.c](robocon/work/Core/Src/chassis.c)。 |
+| 底盘控制与混控 | 左摇杆上下 CH3 控制前后（10% 死区），左右 CH4 控制原地转向（20% 死区）；右摇杆横轴 CH1 不控制底盘，遥控模式不提供横移输入。归一化范围 172/992/1811，PWM 上限 40%。见 [control.c](robocon/work/Core/Src/control.c) 和 [chassis.c](robocon/work/Core/Src/chassis.c)。 |
 | 四轮 PWM 开环驱动 | 四轮按实车轮位 1/2/3/4 = 右前/右后/左前/左后映射，约 10 kHz PWM，反向等待 100 ms；各轮电气反向参数集中在电机表。见 [motor.c](robocon/work/Core/Src/motor.c) 和 [tim.c](robocon/work/Core/Src/tim.c)。 |
 | 旋转底座舵机控制 | SWC（SBUS CH7）控制 PA8 / TIM1_CH1 的 360° 连续旋转舵机：前推顺时针、后推逆时针、中位停止；停止脉宽 1500 us，两侧最大 500/2500 us，目标速度指令 100%。见 [control.c](robocon/work/Core/Src/control.c)、[servo.c](robocon/work/Core/Src/servo.c) 和 [servo.h](robocon/work/Core/Inc/servo.h)。 |
 | 传送带舵机控制 | SWB（SBUS CH6）控制 PA9 / TIM1_CH2 的 360° 连续旋转舵机：上推 2500 us 顺时针前送、下推 500 us 逆时针回送、中位 1500 us 停止；无有效帧、帧丢失、failsafe 或视觉模式时输出停止脉宽。代码已修改，PA9 波形、方向和中位停止待实物验证。 |
@@ -21,11 +21,11 @@
 
 | 项目 | 当前记录 |
 | --- | --- |
-| Keil 构建 | 2026-12-19 使用当前源码隔离完整构建：0 错误、87 警告，Flash 15,296 B、RAM 2,288 B；新 HEX 位于会话目录，完整路径见 [CHANGELOG.md](CHANGELOG.md)，工作区旧 HEX 未覆盖。 |
+| Keil 构建 | 2026-12-20 撤销 KEY3/KEY4 横移后隔离完整构建：0 错误、87 警告，Code=14,782 B、RO-data=426 B、RW-data=16 B、ZI-data=2,272 B，Flash=15,224 B、RAM=2,288 B。构建 HEX 与本地 `robocon/work/MDK-ARM/diandiandian/diandiandian-branch2-ch4-deadzone20.hex` 的 SHA-256 一致；既有 HEX 未覆盖。 |
 | 传送带舵机代码 | 据用户反馈 PA9 此前已损坏，现按要求改回 PA9/TIM1_CH2 测试；PWM 脉宽、正反方向、中位及失联停车**待验证**。 |
 | FS-ST16 底盘与舵机实车测试 | 历史记录称用户在 2026-12-14 报告本轮测试通过；具体测试用例和失联/failsafe 专项覆盖范围未提供，**待确认**。 |
 | 100% 舵机速度指令 | 已随当前版本重新编译；实际转速与方向**待实车验证**。 |
-| 横移与组合方向 | 2026-12-14 修正车轮轮位映射后，纯前后和原地转向据反馈正常；修正后的横移及组合方向**待实车复测**。 |
+| 手动底盘输入 | CH3 前后（10% 死区）、CH4 原地转向（20% 死区）；KEY3/KEY4 不再控制横移，遥控模式没有横移输入。Keil 构建通过，实车方向响应**待验证**。 |
 | 失联与恢复 | 需要在架空状态验证接收机断电/失联、failsafe、50 ms 超时、有效帧恢复后直接跟随，以及同时停止底盘/旋转底座舵机和步进；夹爪应保持当前脉宽，失联恢复后从正常步长继续。 |
 | 旋转底座舵机机械与供电 | PA8 的 50 Hz 输出、500/1500/2500 us 脉宽、实物旋转方向和外部 5 V 共地供电**待实物核对**。 |
 | 夹爪舵机机械与供电 | PA11 的 50 Hz 输出、833/1500 us 端点、约 30°～90° 角度、开合方向、20 us/30 ms 速度、失联保持及外部 5 V 共地供电**待实物验证**。 |

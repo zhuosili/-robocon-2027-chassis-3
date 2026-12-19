@@ -1,5 +1,34 @@
 # 变更记录
 
+## 2026-12-20 撤销 KEY3/KEY4 底盘横移控制
+
+- 按用户要求移除 KEY3（CH15）和 KEY4（CH14）的底盘横移映射；保留 CH3 前后、CH4 原地转向及其 20% 死区配置。
+- 同步修正当前功能说明。Keil 隔离构建：0 错误、87 警告，Code=14782 B、RO-data=426 B、RW-data=16 B、ZI-data=2272 B，Flash=15224 B、RAM=2288 B。
+- 构建 HEX 与已存在的 `D:\gityi03\-robocon-2027-chassis-3\robocon\work\MDK-ARM\diandiandian\diandiandian-branch2-ch4-deadzone20.hex` SHA-256 一致，故保留该 HEX、不另建副本。CH4 转向及横移相关行为仍待实车验证。
+
+## 2026-12-20 新增 KEY3/KEY4 底盘横移
+
+- FS-ST16 KEY3（CH15）按住控制左移，KEY4（CH14）按住控制右移；松开时横移分量为零，可与 CH3 前后和 CH4 转向混控。两键同时按下时底盘整体停止。
+- 按下状态按 SBUS 通道值大于 1024 判断（沿用 KEY2 现有高值按下判断）。Keil 隔离构建：0 错误、87 警告，Code=14810 B、RO-data=426 B、RW-data=16 B、ZI-data=2272 B，Flash=15252 B、RAM=2288 B。
+- 新 HEX：`D:\gityi03\-robocon-2027-chassis-3\robocon\work\MDK-ARM\diandiandian\diandiandian-branch2-key3-key4-strafe.hex`。已验证 Intel HEX 记录校验和；前两版独立 HEX 和工作区原 HEX 均未覆盖。按键通道电平和横移方向**待实车验证**。
+
+## 2026-12-20 扩大 CH4 转向死区
+
+- 为减少左摇杆前推时的轻微左右偏差误触发原地转向，将 CH4 死区由 10% 增至 20%；CH3 前后死区保持 10%。
+- 使用当前工作区源码和配置进行 Keil 隔离构建：0 错误、87 警告，Code=14782 B、RO-data=426 B、RW-data=16 B、ZI-data=2272 B，Flash=15224 B、RAM=2288 B。
+- 新 HEX：`D:\gityi03\-robocon-2027-chassis-3\robocon\work\MDK-ARM\diandiandian\diandiandian-branch2-ch4-deadzone20.hex`。已验证 Intel HEX 记录校验和；之前生成的 HEX 和工作区原 HEX 均未覆盖。实车转向响应**待验证**。
+
+## 2026-12-20 将底盘原地转向改由 CH4 控制
+
+- 将 FS-ST16 左摇杆左右（SBUS CH4）映射为底盘原地转向：左移左转、右移右转；右摇杆左右（CH1）不再控制底盘，横移继续关闭。
+- CH3 前后及其他控制功能保持不变。使用当前工作区源码和配置进行 Keil 隔离构建：0 错误、87 警告，Code=14762 B、RO-data=426 B、RW-data=16 B、ZI-data=2272 B，Flash=15204 B、RAM=2288 B。
+- 新 HEX：`D:\gityi03\-robocon-2027-chassis-3\robocon\work\MDK-ARM\diandiandian\diandiandian-branch2-ch4-turn.hex`。已验证 Intel HEX 记录校验和；原有 `diandiandian.hex` 未覆盖。方向和实车运行**待验证**。
+
+## 2026-12-20 移除 CH4 底盘横移控制
+
+- 手动遥控模式不再将 FS-ST16 左摇杆左右（SBUS CH4）输入映射到底盘横移；CH3 前后、CH1 原地转向及其他控制功能保持不变。
+- 同步更新 README、项目状态和 SBUS/手柄映射说明。实车测试**待验证**；Keil 构建结果见下一条记录。
+
 ## 2026-12-19 传送带输出改回 PA9
 
 - 按用户要求改回 PA9/TIM1_CH2 普通 PWM，取消 PB14 互补输出配置。传送带与 PA8 底座舵机继续共用脉宽计算；SWB、失联及视觉模式停止逻辑不变。
