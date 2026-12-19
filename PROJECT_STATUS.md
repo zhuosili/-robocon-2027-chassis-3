@@ -10,7 +10,7 @@
 | 底盘控制与混控 | 左摇杆 CH3/CH4 控制前后与横移，右摇杆横轴 CH1 控制原地转向；10% 死区，归一化范围 172/992/1811，PWM 上限 40%。见 [control.c](robocon/work/Core/Src/control.c) 和 [chassis.c](robocon/work/Core/Src/chassis.c)。 |
 | 四轮 PWM 开环驱动 | 四轮按实车轮位 1/2/3/4 = 右前/右后/左前/左后映射，约 10 kHz PWM，反向等待 100 ms；各轮电气反向参数集中在电机表。见 [motor.c](robocon/work/Core/Src/motor.c) 和 [tim.c](robocon/work/Core/Src/tim.c)。 |
 | 旋转底座舵机控制 | SWC（SBUS CH7）控制 PA8 / TIM1_CH1 的 360° 连续旋转舵机：前推顺时针、后推逆时针、中位停止；停止脉宽 1500 us，两侧最大 500/2500 us，目标速度指令 100%。见 [control.c](robocon/work/Core/Src/control.c)、[servo.c](robocon/work/Core/Src/servo.c) 和 [servo.h](robocon/work/Core/Inc/servo.h)。 |
-| 传送带舵机控制 | SWB（SBUS CH6）控制 PB14 / TIM1_CH2N 的 360° 连续旋转舵机：上推 2500 us 顺时针前送、下推 500 us 逆时针回送、中位 1500 us 停止；无有效帧、帧丢失、failsafe 或视觉模式时输出停止脉宽。代码已修改，PB14 波形、方向和中位停止待实物验证。 |
+| 传送带舵机控制 | SWB（SBUS CH6）控制 PA9 / TIM1_CH2 的 360° 连续旋转舵机：上推 2500 us 顺时针前送、下推 500 us 逆时针回送、中位 1500 us 停止；无有效帧、帧丢失、failsafe 或视觉模式时输出停止脉宽。代码已修改，PA9 波形、方向和中位停止待实物验证。 |
 | 夹爪舵机控制 | SWA（SBUS CH5）控制 PA11 / TIM1_CH4 位置舵机：CH5 低于 1024 张开、高于 1024 闭合、等于 1024 保持；上电 1500 us（约 90° 张开端），限制 833～1500 us（约 30°～90°），开合速度 20 us/30 ms，异常时保持当前脉宽。见 [gripper_servo.c](robocon/work/Core/Src/gripper_servo.c)、[gripper_servo.h](robocon/work/Core/Inc/gripper_servo.h) 和 [main.c](robocon/work/Core/Src/main.c)。 |
 | 步进升降控制 | CH2（右摇杆上下）经 `Stepper_SetSbusChannel()` 控制 DRV8825 丝杆步进：PA1 / TIM2_CH2 输出 STEP，PA15 输出 DIR；全步参数为定速 2000 pulse/s（推出死区即固定速度）、加速度 4000 pulse/s²、DIR 建立时间 1 ms，`STEPPER_DIR_INVERT = 0`。S.BUS 有效且未失控时直接响应 CH2，不等待底盘三帧回中解锁；见 [stepper.c](robocon/work/Core/Src/stepper.c)、[stepper.h](robocon/work/Core/Inc/stepper.h)、[control.c](robocon/work/Core/Src/control.c)、[main.c](robocon/work/Core/Src/main.c) 和 [tim.c](robocon/work/Core/Src/tim.c)。 |
 | 失联与异常保护 | 超过 50 ms 无有效帧，或 SBUS 报告帧丢失/failsafe 时，底盘停止、旋转底座舵机回停止脉宽，步进目标速度置中并由 `Stepper_Update()` 平滑减速；夹爪在无有效帧、丢帧、failsafe 或超过 80 ms 时保持当前脉宽。有效帧恢复后底盘、步进、传送带直接跟随各自通道。见 [control.c](robocon/work/Core/Src/control.c)、[gripper_servo.c](robocon/work/Core/Src/gripper_servo.c) 和 [sbus.c](robocon/work/Core/Src/sbus.c)。 |
@@ -21,8 +21,8 @@
 
 | 项目 | 当前记录 |
 | --- | --- |
-| Keil 构建 | 2026-12-19 使用当前源码隔离完整构建：0 错误、87 警告，Flash 15,992 B、RAM 2,288 B；新 HEX 已复制到 `robocon/work/MDK-ARM/diandiandian/diandiandian.hex`。 |
-| 传送带舵机代码 | 据用户反馈 PA9 已损坏，已迁移到 PB14/TIM1_CH2N；PWM 脉宽、正反方向、中位及失联停车**待验证**。 |
+| Keil 构建 | 2026-12-19 使用当前源码隔离完整构建：0 错误、87 警告，Flash 15,296 B、RAM 2,288 B；新 HEX 位于会话目录，完整路径见 [CHANGELOG.md](CHANGELOG.md)，工作区旧 HEX 未覆盖。 |
+| 传送带舵机代码 | 据用户反馈 PA9 此前已损坏，现按要求改回 PA9/TIM1_CH2 测试；PWM 脉宽、正反方向、中位及失联停车**待验证**。 |
 | FS-ST16 底盘与舵机实车测试 | 历史记录称用户在 2026-12-14 报告本轮测试通过；具体测试用例和失联/failsafe 专项覆盖范围未提供，**待确认**。 |
 | 100% 舵机速度指令 | 已随当前版本重新编译；实际转速与方向**待实车验证**。 |
 | 横移与组合方向 | 2026-12-14 修正车轮轮位映射后，纯前后和原地转向据反馈正常；修正后的横移及组合方向**待实车复测**。 |
@@ -36,5 +36,4 @@
 - ESP32 视觉模式已接入（见上表），实车联调待验证；`Chassis_Command_Poll()` 每次主循环最多阻塞 1 ms，ESP32 高速连发指令时 USART2 轮询接收存在丢字节风险，待实测。
 - 用户反馈临时 SWC 同控诊断版交叉接线时，连接 PA8 的舵机转动、连接 PB14 的舵机不转；PB14 波形及原因待排查。PA9 损坏为用户反馈。
 - 根据用户要求已移除 I2C2 应用初始化，PB10/PB11 不再配置为 I2C2；外接 I2C2 设备不可使用。
-- CubeMX 的 `.ioc` 仍记录原 PA9/TIM1_CH2，实际固件在 `tim.c` 用户代码中停用 PA9 并配置 PB14/CH2N 及其极性；未经授权不要重新生成，后续需协调同步配置。
 - 本次合并来自 `所有分支/servo-jiazhua` 的 FS-ST16 夹爪代码，复用当前 `sbus.c`，未引入 PS2 或旧 `fsst16_sbus`；已完成 Keil 编译，未进行烧录或实车测试。

@@ -1,5 +1,11 @@
 # 变更记录
 
+## 2026-12-19 传送带输出改回 PA9
+
+- 按用户要求改回 PA9/TIM1_CH2 普通 PWM，取消 PB14 互补输出配置。传送带与 PA8 底座舵机继续共用脉宽计算；SWB、失联及视觉模式停止逻辑不变。
+- Keil 隔离完整构建：0 错误、87 警告，Code=14854 B、RO-data=426 B、RW-data=16 B、ZI-data=2272 B，Flash=15296 B、RAM=2288 B；HEX：`C:\Users\ASUS\.copilot\session-state\8cb7add5-afa0-44c4-b7e6-0d38898ed66d\files\pa9-servo\MDK-ARM\diandiandian\diandiandian.hex`。工作区已有 HEX 未覆盖。
+- 用户此前反馈 PA9 损坏，本次仅完成离线构建；PA9 波形、传送带方向、中位、失联和视觉模式停止均待验证。
+
 ## 2026-12-19 传送带 PWM 迁移至 PB14
 
 - 根据 PA9 损坏的用户反馈，将传送带从 PA9/TIM1_CH2 迁移至 PB14/TIM1_CH2N；互补输出设为低极性，使高电平脉宽仍为 500/1500/2500 us。SWB 通道映射及失联、视觉模式停止逻辑不变，其他 TIM1 通道及周期不变。

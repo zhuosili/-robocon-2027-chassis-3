@@ -102,9 +102,7 @@ void MX_TIM1_Init(void)
     Error_Handler();
   }
   /* USER CODE BEGIN TIM1_Init 2 */
-  /* CH1/PA8、CH2N/PB14 旋转舵机和 CH4/PA11 夹爪共用 20 ms 周期。 */
-  /* CH2N 使用低极性，使 PB14 高电平宽度等于 CH2 比较值（us）。 */
-  SET_BIT(htim1.Instance->CCER, TIM_CCER_CC2NP);
+  /* CH1/PA8、CH2/PA9 旋转舵机和 CH4/PA11 夹爪共用 20 ms 周期。 */
   /* USER CODE END TIM1_Init 2 */
   HAL_TIM_MspPostInit(&htim1);
 
@@ -360,11 +358,7 @@ void HAL_TIM_MspPostInit(TIM_HandleTypeDef* timHandle)
     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
   /* USER CODE BEGIN TIM1_MspPostInit 1 */
-    /* 停用原 PA9 输出，PB14 改为 TIM1_CH2N。 */
-    HAL_GPIO_DeInit(GPIOA, GPIO_PIN_9);
-    __HAL_RCC_GPIOB_CLK_ENABLE();
-    GPIO_InitStruct.Pin = GPIO_PIN_14;
-    HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
   /* USER CODE END TIM1_MspPostInit 1 */
   }
   else if(timHandle->Instance==TIM2)
