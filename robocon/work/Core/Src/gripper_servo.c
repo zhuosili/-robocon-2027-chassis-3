@@ -26,7 +26,7 @@ void Gripper_Init(void)
 void Gripper_Task(uint32_t now, const SBUS_State *receiver)
 {
   uint32_t elapsed_ms = now - last_update_ms;
-  uint16_t channel5;
+  uint16_t channel_raw;
   int32_t rate;
   uint32_t pulse_us;
   bool opening;
@@ -50,14 +50,14 @@ void Gripper_Task(uint32_t now, const SBUS_State *receiver)
     return;
   }
 
-  channel5 = receiver->channels[GRIPPER_SBUS_CHANNEL - 1U];
-  if (channel5 == GRIPPER_SBUS_SWITCH_THRESHOLD)
+  channel_raw = receiver->channels[GRIPPER_SBUS_CHANNEL - 1U];
+  if (channel_raw == GRIPPER_SBUS_SWITCH_THRESHOLD)
   {
-    /* SWA 中位时停在上次位置。 */
+    /* 通道值等于阈值（中位）时停在上次位置。 */
     timing_interrupted = 1U;
     return;
   }
-  opening = channel5 < GRIPPER_SBUS_SWITCH_THRESHOLD;
+  opening = channel_raw < GRIPPER_SBUS_SWITCH_THRESHOLD;
 
   if (!pwm_started)
   {

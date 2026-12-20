@@ -11,17 +11,18 @@
 | 四轮 PWM 开环驱动 | 四轮按实车轮位 1/2/3/4 = 右前/右后/左前/左后映射，约 10 kHz PWM，反向等待 100 ms；各轮电气反向参数集中在电机表。见 [motor.c](robocon/work/Core/Src/motor.c) 和 [tim.c](robocon/work/Core/Src/tim.c)。 |
 | 旋转底座舵机控制 | 右摇杆左右（SBUS CH1）控制 PA8 / TIM1_CH1 的 360° 连续旋转舵机：左推沿用原 SWC 上推的顺时针输出，右推逆时针，30% 死区内停止；停止脉宽 1500 us，两侧最大 500/2500 us，目标速度指令 100%。新死区实车表现待验证。见 [control.c](robocon/work/Core/Src/control.c)、[servo.c](robocon/work/Core/Src/servo.c) 和 [servo.h](robocon/work/Core/Inc/servo.h)。 |
 | 传送带舵机控制 | SWB（SBUS CH6）控制 PA9 / TIM1_CH2 的 360° 连续旋转舵机：上推 2500 us 顺时针前送、下推 500 us 逆时针回送、中位 1500 us 停止；无有效帧、帧丢失、failsafe 或视觉模式时输出停止脉宽。代码已修改，PA9 波形、方向和中位停止待实物验证。 |
-| 夹爪舵机控制 | SWA（SBUS CH5）控制 PA11 / TIM1_CH4 位置舵机：CH5 低于 1024 张开、高于 1024 闭合、等于 1024 保持；上电 1500 us（约 90° 张开端），限制 833～1500 us（约 30°～90°），开合速度 20 us/30 ms，异常时保持当前脉宽。见 [gripper_servo.c](robocon/work/Core/Src/gripper_servo.c)、[gripper_servo.h](robocon/work/Core/Inc/gripper_servo.h) 和 [main.c](robocon/work/Core/Src/main.c)。 |
+| 夹爪舵机控制 | SWD（SBUS CH8）控制 PA11 / TIM1_CH4 位置舵机：CH8 低于 1024 张开、高于 1024 闭合、等于 1024 保持；上电 1500 us（约 90° 张开端），限制 833～1500 us（约 30°～90°），开合速度 20 us/30 ms，异常时保持当前脉宽。见 [gripper_servo.c](robocon/work/Core/Src/gripper_servo.c)、[gripper_servo.h](robocon/work/Core/Inc/gripper_servo.h) 和 [main.c](robocon/work/Core/Src/main.c)。 |
 | 步进升降控制 | CH2（右摇杆上下）经 `Stepper_SetSbusChannel()` 控制 DRV8825 丝杆步进：PA1 / TIM2_CH2 输出 STEP，PA15 输出 DIR；中位 ±246（约 30%）为死区，目标速度 2500 pulse/s、加速度 4000 pulse/s²、DIR 建立时间 1 ms，`STEPPER_DIR_INVERT = 0`。新速度实车表现待验证。见 [stepper.c](robocon/work/Core/Src/stepper.c)、[stepper.h](robocon/work/Core/Inc/stepper.h)、[control.c](robocon/work/Core/Src/control.c)、[main.c](robocon/work/Core/Src/main.c) 和 [tim.c](robocon/work/Core/Src/tim.c)。 |
 | 失联与异常保护 | 超过 50 ms 无有效帧，或 SBUS 报告帧丢失/failsafe 时，底盘停止、旋转底座舵机回停止脉宽，步进目标速度置中并由 `Stepper_Update()` 平滑减速；夹爪在无有效帧、丢帧、failsafe 或超过 80 ms 时保持当前脉宽。有效帧恢复后底盘、步进、传送带直接跟随各自通道。见 [control.c](robocon/work/Core/Src/control.c)、[gripper_servo.c](robocon/work/Core/Src/gripper_servo.c) 和 [sbus.c](robocon/work/Core/Src/sbus.c)。 |
-| ESP32 视觉模式 | SWF（CH10）高位进入 ESP32 模式（连续 3 帧确认），底盘仅响应 USART2（PA2/PA3，115200 8N1）收到的 `L/R/F` 行指令（固定 40%，300 ms 超时；与遥控模式的 50% 限幅分开），夹爪仍独立响应有效的 CH5；每 250 ms 发送心跳 `hi`，CH12 大于 1024 时发送 `tp` 并暂停心跳直至收到 `OK`。见 [Chassis_Command.c](robocon/work/Core/Src/Chassis_Command.c)、[control.c](robocon/work/Core/Src/control.c) 和 [main.c](robocon/work/Core/Src/main.c)。Keil 构建通过，上板**待验证**。 |
+| ESP32 视觉模式 | SWF（CH10）高位进入 ESP32 模式（连续 3 帧确认），底盘仅响应 USART2（PA2/PA3，115200 8N1）收到的 `L/R/F` 行指令（固定 40%，300 ms 超时；与遥控模式的 50% 限幅分开），夹爪仍独立响应有效的 CH8；每 250 ms 发送心跳 `hi`，CH12 大于 1024 时发送 `tp` 并暂停心跳直至收到 `OK`。见 [Chassis_Command.c](robocon/work/Core/Src/Chassis_Command.c)、[control.c](robocon/work/Core/Src/control.c) 和 [main.c](robocon/work/Core/Src/main.c)。Keil 构建通过，上板**待验证**。 |
 | 工程与文档 | 旧 `xinban/` PS2 工程已从工作区移除，Git 历史保留；正式固件只保留 `robocon/work/` 的 FS-ST16 方案。 |
 
 ## 验证状态
 
 | 项目 | 当前记录 |
 | --- | --- |
-| Keil 构建 | 2026-12-20 遥控模式底盘 PWM 上限调整为 60% 后隔离完整构建：0 错误、87 警告，Code=14,838 B、RO-data=426 B、RW-data=16 B、ZI-data=2,272 B，Flash=15,280 B、RAM=2,288 B。HEX 位于 `robocon/work/MDK-ARM/diandiandian/diandiandian-branch2-remote60-20261220.hex`；原有 HEX 未覆盖。 |
+| Keil 构建 | 2026-12-20 夹爪通道改为 SWD（CH8）后在工作区完整重建：0 错误、0 警告，Code=16,202 B、RO-data=430 B、RW-data=12 B、ZI-data=2,260 B，Flash=16,644 B、RAM=2,272 B。新 HEX 位于 `robocon/work/MDK-ARM/diandiandian/diandiandian.hex`（本地构建产物，未纳入提交）；此前 `diandiandian-branch2-remote60-20261220.hex` 保留。 |
+| 夹爪通道修改 | 源码、注释和当前说明已由 SWA（CH5）改为 SWD（CH8）；CH5 不再参与夹爪控制，原始值阈值 1024 与开合参数保持不变。Keil 构建通过，SWD 实际通道值、开合方向与角度、速度及失联保持**待实车验证**。 |
 | 右摇杆及步进软件测试 | 使用真实控制和步进代码、模拟外设的主机测试通过：CH1/CH2 死区边界、步进方向及 2500 pulse/s 目标频率、failsafe/超时减速停车及恢复。新速度实物表现待验证。 |
 | 传送带舵机代码 | 据用户反馈 PA9 此前已损坏，现按要求改回 PA9/TIM1_CH2 测试；PWM 脉宽、正反方向、中位及失联停车**待验证**。 |
 | FS-ST16 底盘与舵机实车测试 | 历史记录称用户在 2026-12-14 报告本轮测试通过；具体测试用例和失联/failsafe 专项覆盖范围未提供，**待确认**。 |
@@ -30,7 +31,7 @@
 | 手动底盘输入 | CH3 前后（10% 死区）、CH4 原地转向（20% 死区）；KEY3/KEY4 不再控制横移，遥控模式没有横移输入，PWM 限幅为 60%。Keil 构建通过，60% 输出及实车方向响应**待验证**。 |
 | 失联与恢复 | 需要在架空状态验证接收机断电/失联、failsafe、50 ms 超时、有效帧恢复后直接跟随，以及同时停止底盘/旋转底座舵机和步进；夹爪应保持当前脉宽，失联恢复后从正常步长继续。 |
 | 旋转底座舵机机械与供电 | CH1 左右操作、中位死区及失联停车，PA8 的 50 Hz 输出、500/1500/2500 us 脉宽、实物旋转方向和外部 5 V 共地供电**待实物核对**。 |
-| 夹爪舵机机械与供电 | PA11 的 50 Hz 输出、833/1500 us 端点、约 30°～90° 角度、开合方向、20 us/30 ms 速度、失联保持及外部 5 V 共地供电**待实物验证**。 |
+| 夹爪舵机机械与供电 | PA11 的 50 Hz 输出、833/1500 us 端点、约 30°～90° 角度、SWD（CH8）开合方向与响应、20 us/30 ms 速度、失联保持及外部 5 V 共地供电**待实物验证**。 |
 | 步进升降实车测试 | 用户反馈 3000 pulse/s 版本有丢步；2500 pulse/s 版本需在架空或卸荷状态验证上下方向、死区、丢步情况、失联/failsafe 减速停车、DRV8825 细分、限流和温升。 |
 
 ## 待开发与待确认

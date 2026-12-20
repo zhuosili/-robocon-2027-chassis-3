@@ -1,5 +1,11 @@
 # 变更记录
 
+## 2026-12-20 将夹爪控制通道由 SWA（CH5）改为 SWD（CH8）
+
+- 将 `robocon/work/Core/Inc/gripper_servo.h` 中 `GRIPPER_SBUS_CHANNEL` 由 `5U` 改为 `8U`，PA11 / TIM1_CH4 夹爪舵机改由 FS-ST16 SWD（SBUS CH8）控制；`gripper_servo.c` 同步将局部变量 `channel5` 改名为 `channel_raw` 并修正注释。原始值阈值 1024、开合方向参数 `GRIPPER_OPEN_SIGN`、上电 1500 us、833～1500 us 限幅、20 us/30 ms 速度及异常保持当前脉宽逻辑均保持不变。
+- 同步更新 README、PROJECT_STATUS、Docs/FS-ST16-SBUS.md、Docs/Wiring.md 和 robocon/Docs/README.md 中的当前夹爪通道说明；历史 CH5（SWA）记录保留。
+- Keil 完整重建：0 错误、0 警告，Code=16,202 B、RO-data=430 B、RW-data=12 B、ZI-data=2,260 B，Flash=16,644 B、RAM=2,272 B。新 HEX：`C:\Users\ABC20\Desktop\robocon-2027-chassis-3-branch-2\robocon\work\MDK-ARM\diandiandian\diandiandian.hex`（本地构建产物，未纳入提交）。SWD（CH8）实际通道值、开合方向与角度、速度及失联保持**待实车验证**。
+
 ## 2026-12-20 提高遥控模式底盘输出至 60%
 
 - 应用户要求将 SBUS 遥控模式下底盘 PWM 限幅由 50% 调整为 60%；ESP32 视觉模式仍保持 40%。失联停车及四轮混控逻辑不变。

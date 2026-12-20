@@ -5,9 +5,9 @@
 
 #include "sbus.h"
 
-/* 夹爪舵机接 PA11 / TIM1_CH4，由 FS-ST16 的 CH5（SWA）控制。
+/* 夹爪舵机接 PA11 / TIM1_CH4，由 FS-ST16 的 CH8（SWD）控制。
  * 上电输出 1500 us（约 90° 张开端），脉宽限制在 833~1500 us（约 30°~90°）。 */
-#define GRIPPER_SBUS_CHANNEL         5U
+#define GRIPPER_SBUS_CHANNEL         8U
 #define GRIPPER_SBUS_SWITCH_THRESHOLD 1024U
 #define GRIPPER_SBUS_TIMEOUT_MS      80U
 #define GRIPPER_UPDATE_MS            20U
