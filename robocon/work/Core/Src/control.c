@@ -14,12 +14,13 @@
 #define CONTROL_CONVEYOR_REVERSE_MAX    ((CONTROL_SBUS_MIN + CONTROL_SBUS_CENTER) / 2U)
 #define CONTROL_CONVEYOR_FORWARD_MIN    ((CONTROL_SBUS_CENTER + CONTROL_SBUS_MAX) / 2U)
 #define CONTROL_STEPPER_SBUS_CHANNEL    2U
+#define CONTROL_STRAFE_SBUS_CHANNEL     9U  /* SWE: 低位平移，高位转向。 */
 #define CONTROL_MODE_SBUS_CHANNEL       10U  /* SWF: low = remote, high = ESP32. */
 #define CONTROL_KEY2_SBUS_CHANNEL       12U
 #define CONTROL_KEY2_PRESSED            1024U
 #define CONTROL_MODE_CONFIRM_FRAMES     3U
 #define CONTROL_FORWARD_DEADZONE 0.10f
-#define CONTROL_TURN_DEADZONE    0.20f /* 加大 CH4 死区，减少误触发转向。 */
+#define CONTROL_TURN_DEADZONE    0.20f /* CH4 转向和平移共用死区，减少误触发。 */
 #define CONTROL_TIMEOUT_MS      50U
 #define CONTROL_SBUS_MAX_DUTY_PERCENT 60U
 
@@ -195,15 +196,18 @@ void Control_Update(uint32_t now, const SBUS_State *receiver)
     return;
   }
 
-  /* CH3 up is forward; CH4 left/right rotates counterclockwise/clockwise. */
+  /* CH3 控制前后；SWE 下拨时 CH4 控制平移，否则控制原地转向。 */
   const int16_t forward = Control_ReadAxis(receiver->channels[2], CONTROL_FORWARD_DEADZONE);
-  const int16_t right_turn = Control_ReadAxis(receiver->channels[3], CONTROL_TURN_DEADZONE);
-  if ((forward == 0) && (right_turn == 0))
+  const int16_t horizontal = Control_ReadAxis(receiver->channels[3], CONTROL_TURN_DEADZONE);
+  const bool strafe = receiver->channels[CONTROL_STRAFE_SBUS_CHANNEL - 1U] <
+                      CONTROL_SBUS_CENTER;
+  if ((forward == 0) && (horizontal == 0))
   {
     Chassis_Stop(now);
   }
   else
   {
-    Chassis_Drive(forward, 0, right_turn, CONTROL_SBUS_MAX_DUTY_PERCENT, now);
+    Chassis_Drive(forward, strafe ? -horizontal : 0, strafe ? 0 : horizontal,
+                  CONTROL_SBUS_MAX_DUTY_PERCENT, now);
   }
 }

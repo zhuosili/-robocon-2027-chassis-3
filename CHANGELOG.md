@@ -1,5 +1,36 @@
 # 变更记录
 
+## 2026-12-20 增加 SWE 平移模式
+
+- 遥控模式下 SWE（CH9）下拨时 CH4 控制左右平移，上拨时保持原地转向；切换立即生效，CH3 可同时控制前后，沿用 CH4 20% 死区和 60% PWM 限幅。其他控制、视觉模式、失联停车及电机换向等待保持不变。
+- Keil 隔离完整构建：0 错误、87 警告，Code=14,842 B、RO-data=426 B、RW-data=16 B、ZI-data=2,272 B，Flash=15,284 B、RAM=2,288 B。新 HEX：[diandiandian-branch2-swe-strafe-20261220-1300.hex](robocon/work/MDK-ARM/diandiandian/diandiandian-branch2-swe-strafe-20261220-1300.hex)；工作区已有 HEX 未覆盖。
+- 使用真实控制和混控代码及模拟电机输出的主机测试覆盖方向、切换、混控、死区、失联与视觉模式隔离；SWE 实际通道值、横移方向和停车待实车验证。
+
+## 2026-12-20 撤销锁定式按键横移
+
+- 按用户要求撤销本次 KEY3/KEY4 锁定横移，恢复 CH3 前后、CH4 转向及遥控模式无横移的行为；其他控制和保护不变。按用户确认删除本次生成的 12:40 锁定横移 HEX。
+- Keil 隔离完整构建：0 错误、87 警告，Code=14,838 B、RO-data=426 B、RW-data=16 B、ZI-data=2,272 B，Flash=15,280 B、RAM=2,288 B。HEX：`C:\Users\ASUS\.copilot\session-state\33b2f302-88f2-4cce-98e3-6090935bd53a\files\undo-toggle-strafe-build\MDK-ARM\diandiandian\diandiandian.hex`；其他已有 HEX 未覆盖。
+- 使用真实控制和混控代码及模拟电机输出的主机测试通过：按键不影响底盘、CH3/CH4 驱动、失联及超时停车和视觉模式隔离。
+
+## 2026-12-20 增加锁定式按键横移
+
+- 遥控模式下 KEY3（CH15）/KEY4（CH14）上升沿切换左移/右移，再按同一键取消横移；反方向键切换方向，两键同时为高时忽略输入并保持原状态。单独横移为 50% PWM，支持 CH3/CH4 混控，混控上限保持 60%。
+- 无效帧、失联或模式切换清除横移锁定；上电或恢复后须先松开两键再按下。无其他底盘输入时取消横移立即停止 PWM，保留电机 100 ms 换向保护。
+- Keil 隔离完整构建：0 错误、86 警告，Code=15,038 B、RO-data=426 B、RW-data=16 B、ZI-data=2,272 B，Flash=15,480 B、RAM=2,288 B。HEX：`C:\Users\ASUS\.copilot\session-state\33b2f302-88f2-4cce-98e3-6090935bd53a\files\toggle-strafe-final\MDK-ARM\diandiandian\diandiandian.hex`；工作区已有 HEX 未覆盖。
+- 使用真实控制、混控和电机驱动代码及模拟外设的主机测试通过：按键边沿与锁定、双键、换向、混控、失联及模式切换、PWM 清零和 100 ms 换向等待。实车方向及停车待验证。
+
+## 2026-12-20 撤销本次 KEY3/KEY4 横移
+
+- 按用户要求撤销本次按键横移，恢复 CH3 前后、CH4 转向及遥控模式无横移的行为；其他控制和保护不变。此前横移版 HEX 保留，但不对应当前源码。
+- Keil 隔离完整构建：0 错误、87 警告，Code=14,838 B、RO-data=426 B、RW-data=16 B、ZI-data=2,272 B，Flash=15,280 B、RAM=2,288 B。HEX：`C:\Users\ASUS\.copilot\session-state\33b2f302-88f2-4cce-98e3-6090935bd53a\files\undo-strafe-build\MDK-ARM\diandiandian\diandiandian.hex`；已有 HEX 未覆盖。
+- 使用真实控制和混控代码及模拟电机输出的主机测试通过：按键不影响底盘、CH3/CH4 驱动、失联及超时停车和视觉模式隔离。
+
+## 2026-12-20 增加遥控按键横移
+
+- KEY3（CH15）高值按住左移、KEY4（CH14）高值按住右移；松键或两键同按取消横移，可与 CH3/CH4 混控。单独横移为 50% PWM，混控上限保持 60%；视觉模式、失联停车和电机 100 ms 换向保护不变。
+- Keil 隔离完整构建：0 错误、87 警告，Code=14,878 B、RO-data=426 B、RW-data=16 B、ZI-data=2,272 B，Flash=15,320 B、RAM=2,288 B。HEX：`C:\Users\ASUS\.copilot\session-state\33b2f302-88f2-4cce-98e3-6090935bd53a\files\strafe-build\MDK-ARM\diandiandian\diandiandian.hex`；工作区已有 HEX 未覆盖。
+- 使用真实控制和混控代码及模拟电机输出的主机测试通过：左右、松键、双键、三轴混控、阈值、失联和超时停车及视觉模式隔离；按键电平、横移方向和实际停车待实车验证。
+
 ## 2026-12-20 将夹爪控制通道由 SWA（CH5）改为 SWD（CH8）
 
 - 将 `robocon/work/Core/Inc/gripper_servo.h` 中 `GRIPPER_SBUS_CHANNEL` 由 `5U` 改为 `8U`，PA11 / TIM1_CH4 夹爪舵机改由 FS-ST16 SWD（SBUS CH8）控制；`gripper_servo.c` 同步将局部变量 `channel5` 改名为 `channel_raw` 并修正注释。原始值阈值 1024、开合方向参数 `GRIPPER_OPEN_SIGN`、上电 1500 us、833～1500 us 限幅、20 us/30 ms 速度及异常保持当前脉宽逻辑均保持不变。
